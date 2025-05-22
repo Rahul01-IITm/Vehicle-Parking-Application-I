@@ -110,7 +110,7 @@ def setup_database(app_instance, db_instance):
                 email="admin@email.com",
                 full_name="Administrator"
             )
-            predefined_admin.set_password("admin") # CHANGE THIS PASSWORD
+            predefined_admin.set_password("admin")
             db_instance.session.add(predefined_admin)
             try:
                 db_instance.session.commit()

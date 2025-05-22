@@ -1,0 +1,123 @@
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime, timezone 
+from app import app
+
+
+
+db = SQLAlchemy(app)
+
+class User(db.Model):
+    __tablename__ = 'users'
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(100), unique=True, nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    full_name = db.Column(db.String(150), nullable=True)
+    phone_number = db.Column(db.String(20), nullable=True, unique=True)
+    registration_date = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)) 
+
+    reservations = db.relationship('Reservation', backref='user', lazy=True)
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+    def __repr__(self):
+        return f'<User {self.username}>'
+
+class Admin(db.Model):
+    __tablename__ = 'admins'
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(100), unique=True, nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    full_name =db.Column(db.String(100),nullable=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)) 
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+    def __repr__(self):
+        return f'<Admin {self.username} ({self.full_name})>'
+
+class ParkingLot(db.Model):
+    __tablename__ = 'parking_lots'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(150), nullable=False, unique=True)
+    address = db.Column(db.String(255), nullable=False)
+    city = db.Column(db.String(100), nullable=False)
+    state = db.Column(db.String(100), nullable=True)
+    zip_code = db.Column(db.String(20), nullable=True)
+    capacity = db.Column(db.Integer, nullable=False, default=0)
+    latitude = db.Column(db.Float, nullable=True)
+    longitude = db.Column(db.Float, nullable=True)
+
+    price = db.Column(db.Numeric(precision=10,scale=2), nullable=False,default=0.00)
+
+    parking_spots = db.relationship('ParkingSpot', backref='parking_lot', lazy=True, cascade="all, delete-orphan")
+
+    def __repr__(self):
+        return f'<ParkingLot {self.name}>'
+
+class ParkingSpot(db.Model):
+    __tablename__ = 'parking_spots'
+    id = db.Column(db.Integer, primary_key=True)
+    spot_number = db.Column(db.String(50), nullable=False)
+    parking_lot_id = db.Column(db.Integer, db.ForeignKey('parking_lots.id'), nullable=False)
+    spot_type = db.Column(db.String(50), default='Regular')
+    is_available = db.Column(db.Boolean, default=True, nullable=False)
+
+    reservations = db.relationship('Reservation', backref='parking_spot', lazy=True)
+    __table_args__ = (db.UniqueConstraint('parking_lot_id', 'spot_number', name='_parking_lot_spot_uc'),)
+
+    def __repr__(self):
+        return f'<ParkingSpot {self.spot_number} in Lot ID {self.parking_lot_id}>'
+
+class Reservation(db.Model):
+    __tablename__ = 'reservations'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    parking_spot_id = db.Column(db.Integer, db.ForeignKey('parking_spots.id'), nullable=False)
+    start_time = db.Column(db.DateTime, nullable=False) # Should be timezone-aware when set
+    end_time = db.Column(db.DateTime, nullable=False)   # Should be timezone-aware when set
+    reservation_time = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)) 
+    status = db.Column(db.String(50), default='Confirmed')
+
+    def __repr__(self):
+        return f'<Reservation {self.id} for Spot ID {self.parking_spot_id} by User ID {self.user_id}>'
+
+
+
+def setup_database(app_instance, db_instance):
+    """
+    Creates all database tables and a predefined admin user if it doesn't exist.
+    Make sure this runs within the Flask application context.
+    """
+    with app_instance.app_context():
+        db_instance.create_all()
+        print("Database tables checked/created.")
+
+        admin_user = Admin.query.filter_by(username="admin").first()
+        if not admin_user:
+            predefined_admin = Admin(
+                username="admin",
+                email="admin@email.com",
+                full_name="Administrator"
+            )
+            predefined_admin.set_password("admin") # CHANGE THIS PASSWORD
+            db_instance.session.add(predefined_admin)
+            try:
+                db_instance.session.commit()
+                print("Predefined Admin user created successfully.")
+            except Exception as e:
+                db_instance.session.rollback()
+                print(f"Error creating predefined admin: {e}")
+        else:
+            print("Predefined Admin user already exists.")
+

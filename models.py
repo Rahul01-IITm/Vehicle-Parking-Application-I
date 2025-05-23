@@ -1,11 +1,11 @@
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime, timezone 
-from app import app
+from app import db , app
 
 
 
-db = SQLAlchemy(app)
+
 
 class User(db.Model):
     __tablename__ = 'users'

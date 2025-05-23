@@ -4,6 +4,6 @@ from controllers.rbac import  user_required,adminlogin_required
 from models import db, User 
 
 
-@app.route('/')
+@app.route('/',methods=['GET','POST'])
 def index():
     return render_template('index.html')

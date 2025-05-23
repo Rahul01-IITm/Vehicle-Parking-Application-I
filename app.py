@@ -10,6 +10,7 @@ app.config.from_object(Config)
 db = SQLAlchemy(app)
 
 import controllers.admin_routes
+import controllers.authentication
 
 from models import setup_database , Admin
 

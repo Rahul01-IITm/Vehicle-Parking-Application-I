@@ -14,8 +14,10 @@ class User(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(200), nullable=False)
     full_name = db.Column(db.String(150), nullable=True)
-    phone_number = db.Column(db.String(20), nullable=True, unique=True)
+    pin_code = db.Column(db.String(20), nullable=True, unique=True)
     registration_date = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)) 
+
+    is_admin = db.Column(db.Boolean, default=False, nullable=False)
 
     reservations = db.relationship('Reservation', backref='user', lazy=True)
 
@@ -28,23 +30,7 @@ class User(db.Model):
     def __repr__(self):
         return f'<User {self.username}>'
 
-class Admin(db.Model):
-    __tablename__ = 'admins'
-    id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(100), unique=True, nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
-    password_hash = db.Column(db.String(200), nullable=False)
-    full_name =db.Column(db.String(100),nullable=True)
-    created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)) 
 
-    def set_password(self, password):
-        self.password_hash = generate_password_hash(password)
-
-    def check_password(self, password):
-        return check_password_hash(self.password_hash, password)
-
-    def __repr__(self):
-        return f'<Admin {self.username} ({self.full_name})>'
 
 class ParkingLot(db.Model):
     __tablename__ = 'parking_lots'
@@ -95,29 +81,31 @@ class Reservation(db.Model):
 
 
 def setup_database(app_instance, db_instance):
-    """
-    Creates all database tables and a predefined admin user if it doesn't exist.
-    Make sure this runs within the Flask application context.
-    """
+    
     with app_instance.app_context():
+        # Create all database tables based on the defined models
         db_instance.create_all()
         print("Database tables checked/created.")
 
-        admin_user = Admin.query.filter_by(username="admin").first()
+        # Check if the predefined admin user already exists
+        admin_user = User.query.filter_by(username="admin", is_admin=True).first()
         if not admin_user:
-            predefined_admin = Admin(
+            # If not, create a new admin user
+            predefined_admin = User(
                 username="admin",
-                email="admin@email.com",
-                full_name="Administrator"
+                email="admin@example.com", # Changed to example.com for clarity
+                full_name="Administrator",
+                is_admin=True # Set the is_admin flag to True
             )
-            predefined_admin.set_password("admin")
+            predefined_admin.set_password("admin") # Set the password for the admin user
             db_instance.session.add(predefined_admin)
             try:
                 db_instance.session.commit()
                 print("Predefined Admin user created successfully.")
             except Exception as e:
                 db_instance.session.rollback()
-                print(f"Error creating predefined admin: {e}")
+                print(f"Error creating predefined admin user: {e}")
         else:
             print("Predefined Admin user already exists.")
+
 

@@ -34,8 +34,7 @@ def login():
         user_found = None
         user_role = None
 
-        # --- Attempt to authenticate as a User (which now includes admins) ---
-        # Try finding by username first
+        
         user = User.query.filter_by(username=username_or_email).first()
         if not user:
             # If not found by username, try finding by email
@@ -61,7 +60,7 @@ def login():
             elif user_role == 'admin':
                 return redirect(url_for('admin_dashboard'))
             elif user_role == 'user':
-                return redirect(url_for('user_dashboard')) # Or your general user dashboard
+                return redirect(url_for('user_dashboard')) 
             else:
                 return redirect(url_for('index')) # Default redirect
 

@@ -1,0 +1,38 @@
+{% extends 'user_templates/base.html' %} 
+
+{% block title %}User Dashboard - Vehicle Parking{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Welcome to Your Dashboard!</h1>
+
+{# Flash messages block is handled in the base template, but can be customized here if needed #}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5>Recent Parking History</h5>
+    </div>
+    <div class="card-body">
+        <p class="card-text text-muted">No recent parking history to display yet. Park your vehicle to see your history here!</p>
+        {# You would later iterate over a 'parking_history' variable here #}
+        {#
+        {% if parking_history %}
+            <ul class="list-group list-group-flush">
+                {% for entry in parking_history %}
+                    <li class="list-group-item">
+                        <strong>Vehicle:</strong> {{ entry.vehicle_number }} <br>
+                        <strong>Location:</strong> {{ entry.parking_lot_name }} <br>
+                        <strong>Entry:</strong> {{ entry.entry_time.strftime('%Y-%m-%d %H:%M') }} <br>
+                        <strong>Exit:</strong> {% if entry.exit_time %}{{ entry.exit_time.strftime('%Y-%m-%d %H:%M') }}{% else %}Currently parked{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="card-text text-muted">No recent parking history to display yet. Park your vehicle to see your history here!</p>
+        {% endif %}
+        #}
+    </div>
+</div>
+
+{# Add more sections for user-specific features here as needed #}
+
+{% endblock %}

@@ -32,7 +32,7 @@ def admin_dashboard():
 
         current_year = datetime.datetime.now().year    
 
-        # Render the dashboard template, passing the list of processed lot objects.
+        
         return render_template('admin_templates/admin_dashboard.html', parking_lots=parking_lots_from_db,current_year=current_year)
 
     except Exception as e:
@@ -42,6 +42,24 @@ def admin_dashboard():
         print(f"Error loading admin dashboard: {e}")
         # Render the template with an empty list to avoid crashing the page.
         return render_template('admin_templates/admin_dashboard.html', parking_lots=[])
+    
+
+
+@app.route('/delete_parking_lot/<int:lot_id>', methods=['POST'])
+@adminlogin_required
+def delete_parking_lot(lot_id):
+    lot = ParkingLot.query.get_or_404(lot_id)
+
+    try:
+        db.session.delete(lot)
+        db.session.commit()
+        flash(f"Parking lot'{lot.name}' deleted successfully.", "success")
+    except Exception as e:
+        db.session.rollback()    
+        flash(f"Error deleting parking lot: {str(e)}" )
+    
+    return redirect(url_for('admin_dashboard'))
+
     
 
 

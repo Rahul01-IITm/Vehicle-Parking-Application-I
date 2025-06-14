@@ -60,6 +60,70 @@ def delete_parking_lot(lot_id):
     
     return redirect(url_for('admin_dashboard'))
 
+
+
+
+
+
+
+@app.route('/add_parkinglot', methods=['GET', 'POST'])
+@adminlogin_required 
+def add_parkinglot():
+    if request.method == 'POST':
+        # Get data from the form
+        name = request.form['name']
+        address = request.form['address']
+        city = request.form['city']
+        state = request.form.get('state') # .get() for optional fields
+        zip_code = request.form.get('zip_code')
+        capacity = int(request.form['capacity'])
+        price = float(request.form['price'])
+        
+
+        
+
+        # Basic validation (add more robust validation as needed)
+        if not name or not address or not city or capacity < 0 or price < 0:
+            flash('Please fill in all required fields and ensure values are valid.', 'danger')
+            return redirect(url_for('add_parkinglot'))
+
+        # Check for unique name
+        if ParkingLot.query.filter_by(name=name).first():
+            flash('A parking lot with this name already exists.', 'danger')
+            return redirect(url_for('add_parkinglot'))
+
+        try:
+            # Create a new ParkingLot object
+            new_lot = ParkingLot(
+                name=name,
+                address=address,
+                city=city,
+                state=state,
+                zip_code=zip_code,
+                capacity=capacity,
+                price=price,
+                
+            )
+            db.session.add(new_lot)
+            db.session.commit()
+            flash(f'Parking Lot "{name}" added successfully!', 'success')
+            return redirect(url_for('admin_dashboard')) # Redirect to admin dashboard after success
+
+        except Exception as e:
+            db.session.rollback() # Rollback changes on error
+            flash(f'An error occurred while adding the parking lot: {e}', 'danger')
+            print(f"Error adding parking lot: {e}")
+            # You might want to re-render the form with existing data here
+            return redirect(url_for('add_parkinglot'))
+
+    # For GET requests, simply render the form
+    return render_template('admin_templates/add_parkinglot.html')
+
+
+
+
+
+
     
 
 

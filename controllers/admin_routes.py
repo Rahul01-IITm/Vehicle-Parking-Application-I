@@ -14,18 +14,18 @@ def admin_dashboard():
         parking_lots_from_db = ParkingLot.query.order_by(ParkingLot.id).all()
 
         # Format data for Jinja2 template
-        parking_lots = []
-        for lot in parking_lots_from_db:
-            lot_data = {
-                'name': lot.name,
-                'spots': [
-                    {
-                        'spot_number': spot.spot_number,
-                        'is_available': spot.is_available
-                    } for spot in lot.spots  # assumes .spots is a relationship
-                ]
-            }
-            parking_lots.append(lot_data)
+        # parking_lots = []
+        # for lot in parking_lots_from_db:
+        #     lot_data = {
+        #         'name': lot.name,
+        #         'spots': [
+        #             {
+        #                 'spot_number': spot.spot_number,
+        #                 'is_available': spot.is_available
+        #             } for spot in lot.spots  # assumes .spots is a relationship
+        #         ]
+        #     }
+        #     parking_lots.append(lot_data)
 
         return render_template('admin_templates/admin_dashboard.html', parking_lots=parking_lots_from_db)
 
@@ -83,7 +83,7 @@ def add_parkinglot():
             spot_list = []
             for i in range(1, capacity + 1):
                 spot = ParkingSpot(
-                    spot_number=f"Spot-{i}",
+                    spot_number=f"S{i}",
                     parking_lot_id=new_lot.id,
                     spot_type='Regular',
                     is_available=True
@@ -106,7 +106,7 @@ def add_parkinglot():
     return render_template('admin_templates/add_parkinglot.html')
 
 
-@app.route('/edit_parkinglot/<int:lot_id>', methods=['GET', 'POST'])   #comment
+@app.route('/edit_parkinglot/<int:lot_id>', methods=['GET', 'POST'])   
 @adminlogin_required
 def edit_parkinglot(lot_id):
     lot = ParkingLot.query.get_or_404(lot_id)

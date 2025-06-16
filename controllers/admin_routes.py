@@ -106,7 +106,7 @@ def add_parkinglot():
     return render_template('admin_templates/add_parkinglot.html')
 
 
-@app.route('/edit_parkinglot/<int:lot_id>', methods=['GET', 'POST'])
+@app.route('/edit_parkinglot/<int:lot_id>', methods=['GET', 'POST'])   #comment
 @adminlogin_required
 def edit_parkinglot(lot_id):
     lot = ParkingLot.query.get_or_404(lot_id)

@@ -112,24 +112,55 @@ def edit_parkinglot(lot_id):
     lot = ParkingLot.query.get_or_404(lot_id)
 
     if request.method == 'POST':
-        try:
-            lot.name = request.form['name']
-            lot.address = request.form['address']
-            lot.city = request.form['city']
-            lot.state = request.form.get('state')
-            lot.zip_code = request.form.get('zip_code')
-            lot.capacity = int(request.form['capacity'])
-            lot.price = float(request.form['price'])
+        # Store old capacity for comparison
+        old_capacity = lot.capacity
 
-        
+        # Update lot details from form
+        lot.name = request.form['name']
+        lot.address = request.form['address']
+        lot.city = request.form['city']
+        lot.state = request.form.get('state')
+        lot.zip_code = request.form.get('zip_code')
+        lot.price = float(request.form['price'])
+        lot.latitude = request.form.get('latitude')
+        lot.longitude = request.form.get('longitude')
+        new_capacity = int(request.form['capacity'])
+
+        try:
+            lot.capacity = new_capacity
+
+            if new_capacity > old_capacity:
+                # Add new spots
+                for i in range(old_capacity + 1 , new_capacity + 1):
+                    new_spot = ParkingSpot(
+                        spot_number=f"S{i}",
+                        parking_lot_id=lot.id,
+                        is_available=True
+                    )
+                    db.session.add(new_spot)
+
+            elif new_capacity < old_capacity:
+                # Remove extra spots if they exist and are available
+                removable_spots = ParkingSpot.query.filter_by(parking_lot_id=lot.id).order_by(ParkingSpot.spot_number.desc()).all()
+                to_remove = old_capacity - new_capacity
+                removed = 0
+                for spot in reversed(removable_spots):
+                    if removed == to_remove:
+                        break
+                    if spot.is_available:
+                        db.session.delete(spot)
+                        removed += 1
+
             db.session.commit()
             flash('Parking lot updated successfully!', 'success')
             return redirect(url_for('admin_dashboard'))
+
         except Exception as e:
             db.session.rollback()
             flash(f'Error updating lot: {e}', 'danger')
 
     return render_template('admin_templates/edit_parkinglot.html', lot=lot)
+
 
 
 

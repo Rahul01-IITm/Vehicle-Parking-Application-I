@@ -9,58 +9,30 @@ import datetime
 @app.route('/admin_dashboard')
 @adminlogin_required
 def admin_dashboard():
-    
     try:
-        
-        parking_lots_from_db = ParkingLot.query.order_by(ParkingLot.name).all()
+        # Fetch all parking lots with their spots (assuming relationship is set up)
+        parking_lots_from_db = ParkingLot.query.order_by(ParkingLot.id).all()
 
-        # It's more efficient to process the data here in Python than in the template.
-        # We will loop through each lot and add the spot counts to the object.
+        # Format data for Jinja2 template
+        parking_lots = []
         for lot in parking_lots_from_db:
-            # For each lot, count the number of spots that are NOT available (occupied).
-            # We query the ParkingSpot table, filtering by the current lot's ID and
-            # the 'is_available' status.
-            occupied_count = db.session.query(ParkingSpot).filter(
-                ParkingSpot.parking_lot_id == lot.id,
-                ParkingSpot.is_available == False
-            ).count()
+            lot_data = {
+                'name': lot.name,
+                'spots': [
+                    {
+                        'spot_number': spot.spot_number,
+                        'is_available': spot.is_available
+                    } for spot in lot.spots  # assumes .spots is a relationship
+                ]
+            }
+            parking_lots.append(lot_data)
 
-            # Attach the calculated counts directly to the lot object.
-            # This makes it very easy to access in the Jinja2 template (e.g., lot.occupied_spots).
-            lot.occupied_spots = occupied_count
-            lot.available_spots = lot.capacity - occupied_count
-
-        current_year = datetime.datetime.now().year    
-
-        
-        return render_template('admin_templates/admin_dashboard.html', parking_lots=parking_lots_from_db,current_year=current_year)
+        return render_template('admin_templates/admin_dashboard.html', parking_lots=parking_lots_from_db)
 
     except Exception as e:
-        # If any database error or other exception occurs, show an error message.
-        flash('An error occurred while loading the dashboard. Please try again later.', 'danger')
-        # Log the error for debugging purposes.
-        print(f"Error loading admin dashboard: {e}")
-        # Render the template with an empty list to avoid crashing the page.
+        app.logger.error(f"Error loading admin dashboard: {e}")
+        flash('An error occurred while loading the dashboard. Please try again later.')
         return render_template('admin_templates/admin_dashboard.html', parking_lots=[])
-    
-
-
-@app.route('/delete_parking_lot/<int:lot_id>', methods=['POST'])
-@adminlogin_required
-def delete_parking_lot(lot_id):
-    lot = ParkingLot.query.get_or_404(lot_id)
-
-    try:
-        db.session.delete(lot)
-        db.session.commit()
-        flash(f"Parking lot'{lot.name}' deleted successfully.", "success")
-    except Exception as e:
-        db.session.rollback()    
-        flash(f"Error deleting parking lot: {str(e)}" )
-    
-    return redirect(url_for('admin_dashboard'))
-
-
 
 
 
@@ -69,6 +41,7 @@ def delete_parking_lot(lot_id):
 @app.route('/add_parkinglot', methods=['GET', 'POST'])
 @adminlogin_required 
 def add_parkinglot():
+ 
     if request.method == 'POST':
         # Get data from the form
         name = request.form['name']
@@ -106,6 +79,19 @@ def add_parkinglot():
             )
             db.session.add(new_lot)
             db.session.commit()
+
+            spot_list = []
+            for i in range(1, capacity + 1):
+                spot = ParkingSpot(
+                    spot_number=f"Spot-{i}",
+                    parking_lot_id=new_lot.id,
+                    spot_type='Regular',
+                    is_available=True
+                )
+                spot_list.append(spot)
+
+            db.session.bulk_save_objects(spot_list)
+            db.session.commit()
             flash(f'Parking Lot "{name}" added successfully!', 'success')
             return redirect(url_for('admin_dashboard')) # Redirect to admin dashboard after success
 
@@ -120,48 +106,51 @@ def add_parkinglot():
     return render_template('admin_templates/add_parkinglot.html')
 
 
+@app.route('/edit_parkinglot/<int:lot_id>', methods=['GET', 'POST'])
+@adminlogin_required
+def edit_parkinglot(lot_id):
+    lot = ParkingLot.query.get_or_404(lot_id)
+
+    if request.method == 'POST':
+        try:
+            lot.name = request.form['name']
+            lot.address = request.form['address']
+            lot.city = request.form['city']
+            lot.state = request.form.get('state')
+            lot.zip_code = request.form.get('zip_code')
+            lot.capacity = int(request.form['capacity'])
+            lot.price = float(request.form['price'])
+
+        
+            db.session.commit()
+            flash('Parking lot updated successfully!', 'success')
+            return redirect(url_for('admin_dashboard'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error updating lot: {e}', 'danger')
+
+    return render_template('admin_templates/edit_parkinglot.html', lot=lot)
 
 
+
+
+@app.route('/delete_parkinglot/<int:lot_id>', methods=['POST'])
+@adminlogin_required
+def delete_parkinglot(lot_id):
+    lot = ParkingLot.query.get_or_404(lot_id)
+
+    try:
+        db.session.delete(lot)
+        db.session.commit()
+        flash(f"Parking lot'{lot.name}' deleted successfully.", "success")
+    except Exception as e:
+        db.session.rollback()    
+        flash(f"Error deleting parking lot: {str(e)}" )
+    
+    return redirect(url_for('admin_dashboard'))
 
 
     
-
-
-
-# @app.route('/user_dashboard') 
-
-# def user_dashboard():
-  
-#     try:
-        
-#         current_user_id = session.get('user_id')
-
-#         if not current_user_id:
-#             # This case might be handled by userlogin_required, but a double-check is fine.
-#             flash('User not identified. Please log in again.', 'danger')
-#             return redirect(url_for('login')) # Redirect to your login endpoint
-
-#         # Fetch parking history specific to the logged-in user from the database.
-#         # This assumes a 'UserParking' model exists with a 'user_id' foreign key.
-#         # Order by entry time to get recent history first.
-#         # Replace 'db.session.query(...)' with your actual ORM query.
-#         recent_reservations = db.session.query(Reservation).filter_by(
-#             user_id=current_user_id
-#         ).order_by(
-#             Reservation.entry_time.desc() # Assuming an 'entry_time' column
-#         ).limit(10).all() # Limit to, say, the 10 most recent entries
-
-#         # current_year is provided by the context processor, so no need to pass it explicitly here.
-#         return render_template('user_templates/user_dashboard.html',parking_history=recent_reservations)
-
-#     except Exception as e:
-#         # If any database error or other exception occurs, show an error message.
-#         flash('An error occurred while loading your dashboard. Please try again later.', 'danger')
-#         # Log the error for debugging purposes.
-#         print(f"Error loading user dashboard: {e}")
-#         # Render the template with an empty list to avoid crashing the page.
-#         return render_template('user_templates/user_dashboard.html', parking_history=[])
-
 
 @app.route('/user_dashboard')
 def user_dashboard():

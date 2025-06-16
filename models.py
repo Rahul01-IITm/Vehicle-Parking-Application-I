@@ -46,7 +46,7 @@ class ParkingLot(db.Model):
 
     price = db.Column(db.Numeric(precision=10,scale=2), nullable=False,default=0.00)
 
-    parking_spots = db.relationship('ParkingSpot', backref='parking_lot', lazy=True, cascade="all, delete-orphan")
+    spots = db.relationship('ParkingSpot', backref='parking_lot', lazy=True, cascade="all, delete-orphan")
 
     def __repr__(self):
         return f'<ParkingLot {self.name}>'

@@ -22,3 +22,58 @@ Admin Dashboard - Parking Management
 
 
 {% endblock %} -->
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- {% extends "admin_templates/base.html" %}
+
+{% block title %}Admin Dashboard - Parking Lots{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Parking Lots</h2>
+
+<div class="row g-4">
+    {% for lot in parking_lots %}
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">{{ item.lot.name }}</h5>
+                <div class="mb-2">
+                    <a href="{{ url_for('edit_parkinglot', lot_id=item.lot.id) }}" class="text-primary me-2">Edit</a>
+                    <a href="{{ url_for('delete_parkinglot', lot_id=item.lot.id) }}" class="text-danger">Delete</a>
+                </div>
+                <p class="mb-3 text-muted">Occupied: {{ item.occupied }} / {{ item.capacity }}</p>
+                <div class="d-grid gap-2 grid-template-columns">
+                    <div class="d-flex flex-wrap" style="gap: 6px;">
+                        {% for spot in item.spots %}
+                        <div class="badge rounded-pill px-3 py-2 
+                            {% if spot.is_available %}
+                                bg-info text-dark
+                            {% else %}
+                                bg-danger
+                            {% endif %}
+                        ">
+                            {{ 'A' if spot.is_available else 'O' }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="text-center mt-4">
+    <a href="{{ url_for('add_parkinglot') }}" class="btn btn-outline-primary btn-lg">+ Add Lot</a>
+</div>
+{% endblock %} -->

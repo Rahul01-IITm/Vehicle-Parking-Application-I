@@ -1,95 +1,85 @@
 {% extends 'admin_templates/base.html' %}
 
 {% block content %}
+<style>
+    .spots-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 1rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid #eee;
+    }
+
+    .spot-box {
+        width: 30px;
+        height: 30px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: white;
+        font-size: 0.9em;
+    }
+
+    .spot-available {
+        background-color: #198754;
+        border-color: #146c43;
+    }
+
+    .spot-occupied {
+        background-color: #dc3545;
+        border-color: #b02a37;
+    }
+</style>
+
 <div class="container mt-4">
-    <!-- Page Header -->
     <div class="text-center border-bottom pb-3 mb-4">
         <h1 class="display-5">Admin Dashboard</h1>
         <p class="lead text-muted">Manage all parking facilities from one place.</p>
     </div>
 
-    <!-- Section Title for Parking Lots -->
     <h2 class="mb-3">Parking Lots</h2>
 
-    <!-- Grid for Parking Lot Cards -->
-    <div class="row g-4">
-        
-        <!-- This loop will create a card for each parking lot -->
+    {% if parking_lots %}
         {% for lot in parking_lots %}
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0">{{ lot.name }}</h5>
-                    <div class="fs-6">
-                        <a href="{{ url_for('edit_parking_lot', lot_id=lot.id) }}" class="text-decoration-none">Edit</a> |
-
-                        <form method="POST" action="{{ url_for('delete_parking_lot', lot_id=lot.id) }}" style="display:inline;">
-                            <button type="submit" class="btn btn-link text-danger p-0 m-0 align-baseline">Delete</button>
+            <div class="mb-5 border rounded p-3 bg-light shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4>{{ lot.name }} ({{ lot.spots|length }} spots)</h4>
+                    <div>
+                        <a href="{{ url_for('edit_parkinglot', lot_id=lot.id) }}" class="btn btn-sm btn-primary me-2">Edit</a>
+                        <form action="{{ url_for('delete_parkinglot', lot_id=lot.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this parking lot?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                         </form>
-                        
-                    </div>
-                </div>
-                <div class="card-body d-flex flex-column">
-                    <p class="card-text">
-                        <strong>Status:</strong> 
-                        Occupied: {{ lot.occupied_count }} / {{ lot.capacity }}
-                    </p>
-
-                    
-
-                    <!-- Action button for viewing spots -->
-                    <div class="mt-auto">
-                        <a href class="btn btn-outline-primary w-100">View Parking Spots</a>
                     </div>
                 </div>
             </div>
-        </div>
 
-        {% else %}
-        <!-- This block is shown if there are no parking lots -->
+            <div class="spots-grid">
+                {% for spot in lot.spots %}
+                    <div class="spot-box {{ 'spot-available' if spot.is_available else 'spot-occupied' }}">
+                        {{ spot.spot_number }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    {% else %}
         <div class="col-12">
             <div class="alert alert-info text-center">
                 <h4>No Parking Lots Found</h4>
                 <p>There are no parking lots configured in the system yet.</p>
-                <a href class="alert-link">Add the first one now!</a>
+                <a href="{{ url_for('add_parkinglot') }}" class="alert-link">Add the first one now!</a>
             </div>
         </div>
-        {% endfor %}
-    </div>
+    {% endif %}
 
-    <!-- "Add Lot" Button Section -->
     <hr class="my-5">
     <div class="text-center">
-        <a href="{{url_for('add_parkinglot')}}" class="btn btn-success btn-lg">
+        <a href="{{ url_for('add_parkinglot') }}" class="btn btn-success btn-lg">
             <i class="bi bi-plus-circle-fill"></i> + Add a New Lot
         </a>
     </div>
-
 </div>
 {% endblock %}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

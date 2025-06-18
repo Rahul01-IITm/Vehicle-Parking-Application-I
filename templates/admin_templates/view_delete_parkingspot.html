@@ -1,11 +1,45 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    
-</body>device-width
-</html>
+{% extends 'admin_templates/base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+
+            <!-- Using a danger-themed card for a confirmation page -->
+            <div class="card border-danger shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">Confirm Deletion</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Are you absolutely sure?</h5>
+                    <p>
+                        You are about to permanently delete parking spot 
+                        <strong>{{ spot.spot_number }}</strong> 
+                        from the parking lot 
+                        <strong>{{ spot.parking_lot.name }}</strong>.
+                    </p>
+                    <p class="text-danger fw-bold">
+                        <i class="bi bi-exclamation-triangle-fill"></i> This action cannot be undone.
+                    </p>
+
+                    <!-- The form that will perform the deletion -->
+                    <form action="{{ url_for('delete_spot', spot_id=spot.id) }}" method="POST" class="mt-4">
+                        <div class="d-flex justify-content-end">
+                            <!-- Cancel button takes the user to safety -->
+                            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary me-2">
+                                Cancel
+                            </a>
+                            
+                            <!-- The actual delete button -->
+                            <button type="submit" class="btn btn-danger">
+                                Yes, Delete This Spot
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

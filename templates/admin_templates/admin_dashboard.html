@@ -2,83 +2,96 @@
 
 {% block content %}
 <style>
+    
     .spots-grid {
         display: flex;
         flex-wrap: wrap;
-        gap: 5px;
-        margin-bottom: 1rem;
-        padding-top: 0.5rem;
-        border-top: 1px solid #eee;
+        gap: 8px; /* A slightly larger gap for better spacing */
     }
 
+    /* This custom styling for the spots is great, let's keep it! */
     .spot-box {
-        width: 30px;
-        height: 30px;
-        border: 1px solid #ccc;
+        width: 35px; /* Slightly larger for readability */
+        height: 35px;
+        border: 1px solid #dee2e6;
         border-radius: 4px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-weight: bold;
+        font-weight: 500;
         color: white;
-        font-size: 0.9em;
+        font-size: 0.8em;
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .spot-box:hover {
+        transform: scale(1.1); /* Nice little hover effect */
     }
 
     .spot-available {
-        background-color: #198754;
-        border-color: #146c43;
+        background-color: #198754; /* Bootstrap's success green */
     }
 
     .spot-occupied {
-        background-color: #dc3545;
-        border-color: #b02a37;
+        background-color: #dc3545; /* Bootstrap's danger red */
     }
 </style>
 
-<div class="container mt-4">
-    <div class="text-center border-bottom pb-3 mb-4">
-        <h1 class="display-5">Admin Dashboard</h1>
+<div class="container my-5">
+    <div class="text-center border-bottom pb-3 mb-5">
+        <h1 class="display-5 fw-bold">Admin Dashboard</h1>
         <p class="lead text-muted">Manage all parking facilities from one place.</p>
     </div>
 
-    <h2 class="mb-3">Parking Lots</h2>
+    <h2 class="mb-4">Parking Lots</h2>
 
     {% if parking_lots %}
         {% for lot in parking_lots %}
-            <div class="mb-5 border rounded p-3 bg-light shadow-sm">
-                <div class="d-flex justify-content-between align-items-center">
-                    <h4>{{ lot.name }} ({{ lot.spots|length }} spots)</h4>
-                    <div>
-                        <a href="{{ url_for('edit_parkinglot', lot_id=lot.id) }}" class="btn btn-sm btn-primary me-2">Edit</a>
-                        <form action="{{ url_for('delete_parkinglot', lot_id=lot.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this parking lot?');">
-                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                        </form>
+            <!-- Change: Wrap each lot in a Bootstrap Card for better grouping -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <!-- This header part was already well-structured -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">{{ lot.name }} ({{ lot.spots|length }} spots)</h5>
+                        <div>
+                            <a href="{{ url_for('edit_parkinglot', lot_id=lot.id) }}" class="btn btn-sm btn-primary">Edit</a>
+                            <!-- Note: No me-2 needed as the form provides spacing -->
+                            <form action="{{ url_for('delete_parkinglot', lot_id=lot.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this parking lot?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Change: Add a horizontal rule for clean separation -->
+                    <hr class="my-3">
+
+                    <!-- Change: Move the spots grid *inside* the card body -->
+                    <div class="spots-grid">
+                        {% for spot in lot.spots %}
+                            <div class="spot-box {{ 'spot-available' if spot.is_available else 'spot-occupied' }}" title="Spot {{ spot.spot_number }}">
+                                {{ spot.spot_number }}
+                            </div>
+                        {% endfor %}
                     </div>
                 </div>
-            </div>
-
-            <div class="spots-grid">
-                {% for spot in lot.spots %}
-                    <div class="spot-box {{ 'spot-available' if spot.is_available else 'spot-occupied' }}">
-                        {{ spot.spot_number }}
-                    </div>
-                {% endfor %}
             </div>
         {% endfor %}
     {% else %}
         <div class="col-12">
             <div class="alert alert-info text-center">
-                <h4>No Parking Lots Found</h4>
+                <h4 class="alert-heading">No Parking Lots Found</h4>
                 <p>There are no parking lots configured in the system yet.</p>
-                <a href="{{ url_for('add_parkinglot') }}" class="alert-link">Add the first one now!</a>
+                <hr>
+                <p class="mb-0">
+                    <a href="{{ url_for('add_parkinglot') }}" class="alert-link">Add the first one now!</a>
+                </p>
             </div>
         </div>
     {% endif %}
 
-    <hr class="my-5">
-    <div class="text-center">
+    <div class="text-center mt-5">
         <a href="{{ url_for('add_parkinglot') }}" class="btn btn-success btn-lg">
-            <i class="bi bi-plus-circle-fill"></i> + Add a New Lot
+            <i class="bi bi-plus-circle-fill me-2"></i>Add a New Lot
         </a>
     </div>
 </div>

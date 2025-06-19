@@ -193,10 +193,22 @@ def view_delete_parkingspot(spot_id):
 @adminlogin_required
 def delete_parkingspot(spot_id):
     spot = ParkingSpot.query.get_or_404(spot_id)
-    db.session.delete(spot)
-    db.session.commit()
-    flash(f'Spot {spot.spot_number} deleted successfully.', 'success')
+    lot = ParkingLot.query.get(spot.parking_lot_id)
+
+    if lot:
+        # Delete the spot
+        db.session.delete(spot)
+
+        # Update lot capacity
+        lot.capacity = ParkingSpot.query.filter_by(parking_lot_id=lot.id).count() - 1
+
+        db.session.commit()
+        flash(f'Spot {spot.spot_number} deleted and capacity updated.', 'success')
+    else:
+        flash("Associated parking lot not found.", "danger")
+
     return redirect(url_for('admin_dashboard'))
+
 
 
 
@@ -213,6 +225,3 @@ def users_information():
 
     
 
-@app.route('/user_dashboard')
-def user_dashboard():
-    return render_template('user_templates/user_dashboard.html')

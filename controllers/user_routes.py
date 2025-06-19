@@ -2,7 +2,7 @@ from app import app
 from flask import render_template,request,redirect, url_for, flash, session
 from controllers.rbac import  user_required,adminlogin_required
 from models import db, ParkingLot, ParkingSpot, Reservation
-import datetime
+from datetime import datetime
 
 
 
@@ -45,4 +45,4 @@ import datetime
 
 @app.route('/user_dashboard')
 def user_dashboard():
-    return render_template('user_templates/user_dashboard.html')
+    return render_template('user_templates/user_dashboard.html', current_year=datetime.now().year)

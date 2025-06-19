@@ -1,29 +1,147 @@
 {% extends 'admin_templates/base.html' %}
 
+{% block head %}
+{{ super() }} <!-- This includes any head content from base.html -->
+<!-- Make sure you have Bootstrap Icons included in your base.html or here -->
+<!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"> -->
+<style>
+    /* Custom CSS for the Spot Details Card */
+    .spot-details-card {
+        border-radius: 0.75rem; /* Softer, more modern corners */
+        border: 1px solid #dee2e6;
+        overflow: hidden; /* Ensures footer corners match card corners */
+    }
+
+    .spot-details-card .card-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        padding: 1.25rem;
+    }
+
+    .spot-details-card .spot-title {
+        font-weight: 600;
+        color: #343a40;
+    }
+
+    .spot-details-card .status-badge {
+        font-size: 0.9rem;
+        font-weight: 500;
+        padding: 0.6em 1em;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    .detail-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .detail-item .icon-background {
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0d6efd; /* Bootstrap primary color */
+        background-color: rgba(13, 110, 253, 0.1); /* A light, transparent blue */
+        font-size: 1.5rem;
+        margin-right: 1rem;
+    }
+    
+    .detail-item .detail-label {
+        font-size: 0.85rem;
+        color: #6c757d; /* Muted text color */
+        margin-bottom: 0;
+    }
+    
+    .detail-item .detail-value {
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: #212529;
+    }
+
+    .card-footer {
+        background-color: #fff;
+        border-top: 1px solid #dee2e6;
+        padding: 1rem 1.25rem;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container my-5">
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <h3 class="card-title mb-4">Parking Spot Details</h3>
-            <ul class="list-group list-group-flush mb-4">
-                <li class="list-group-item"><strong>ID:</strong> {{ spot.id }}</li>
-                <li class="list-group-item"><strong>Spot Number:</strong> {{ spot.spot_number }}</li>
-                <li class="list-group-item"><strong>Parking Lot ID:</strong> {{ spot.parking_lot_id }}</li>
-                <li class="list-group-item"><strong>Status:</strong> 
-                    {% if spot.is_available %}
-                        <span class="badge bg-success">Available</span>
-                    {% else %}
-                        <span class="badge bg-danger">Occupied</span>
-                    {% endif %}
-                </li>
-            </ul>
-            <div class="d-flex justify-content-between">
-                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Close</a>
-                <form method="POST" action="{{ url_for('delete_parkingspot', spot_id=spot.id) }}" onsubmit="return confirm('Are you sure you want to delete this spot?');">
-                    <button class="btn btn-danger" type="submit">Delete</button>
-                </form>
+    <div class="card spot-details-card shadow-sm">
+
+        <!-- Card Header: Title and Status -->
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h4 mb-0 spot-title">
+                <i class="bi bi-p-circle-fill me-2"></i> <!-- Icon for parking spot -->
+                Spot {{ spot.spot_number }}
+            </h2>
+            {% if spot.is_available %}
+                <span class="badge rounded-pill bg-success-subtle text-success-emphasis status-badge">
+                    <i class="bi bi-check-circle-fill me-1"></i> Available
+                </span>
+            {% else %}
+                <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis status-badge">
+                    <i class="bi bi-x-circle-fill me-1"></i> Occupied
+                </span>
+            {% endif %}
+        </div>
+
+        <!-- Card Body: Key Information in a Grid -->
+        <div class="card-body p-4">
+            <div class="row g-4">
+                <!-- Detail Item: ID -->
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <div class="icon-background">
+                            <i class="bi bi-hash"></i>
+                        </div>
+                        <div>
+                            <p class="detail-label">Spot ID</p>
+                            <p class="detail-value mb-0">{{ spot.id }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detail Item: Parking Lot ID -->
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <div class="icon-background">
+                            <i class="bi bi-building"></i>
+                        </div>
+                        <div>
+                            <p class="detail-label">Parking Lot</p>
+                            <p class="detail-value mb-0">Lot #{{ spot.parking_lot_id }}</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
+
+        <!-- Card Footer: Action Buttons -->
+        <div class="card-footer d-flex justify-content-end gap-2">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+                <i class="bi bi-x-lg me-1"></i> Close
+            </a>
+            <form method="POST" action="{{ url_for('delete_parkingspot', spot_id=spot.id) }}" onsubmit="return confirm('Are you sure you want to delete spot {{ spot.spot_number }}?');">
+                <button class="btn btn-danger" type="submit">
+                    <i class="bi bi-trash-fill me-1"></i> Delete Spot
+                </button>
+            </form>
+        </div>
+
     </div>
 </div>
 {% endblock %}

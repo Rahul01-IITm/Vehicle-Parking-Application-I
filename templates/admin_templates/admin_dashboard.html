@@ -68,9 +68,12 @@
                     <!-- Change: Move the spots grid *inside* the card body -->
                     <div class="spots-grid">
                         {% for spot in lot.spots %}
+                        <a href="{{ url_for('view_delete_parkingspot', spot_id=spot.id) }}" class="text-decoration-none">
                             <div class="spot-box {{ 'spot-available' if spot.is_available else 'spot-occupied' }}" title="Spot {{ spot.spot_number }}">
                                 {{ spot.spot_number }}
                             </div>
+                        </a>
+                        
                         {% endfor %}
                     </div>
                 </div>

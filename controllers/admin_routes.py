@@ -1,7 +1,7 @@
 from app import app
 from flask import render_template,request,redirect, url_for, flash, session
 from controllers.rbac import  user_required,adminlogin_required
-from models import db, ParkingLot, ParkingSpot, Reservation
+from models import db, ParkingLot, ParkingSpot, Reservation, User
 import datetime
 
 
@@ -10,7 +10,7 @@ import datetime
 @adminlogin_required
 def admin_dashboard():
     try:
-        # Fetch all parking lots with their spots (assuming relationship is set up)
+        
         parking_lots_from_db = ParkingLot.query.order_by(ParkingLot.id).all()
 
         # Format data for Jinja2 template
@@ -33,7 +33,6 @@ def admin_dashboard():
         app.logger.error(f"Error loading admin dashboard: {e}")
         flash('An error occurred while loading the dashboard. Please try again later.')
         return render_template('admin_templates/admin_dashboard.html', parking_lots=[])
-
 
 
 
@@ -106,6 +105,7 @@ def add_parkinglot():
     return render_template('admin_templates/add_parkinglot.html')
 
 
+
 @app.route('/edit_parkinglot/<int:lot_id>', methods=['GET', 'POST'])   
 @adminlogin_required
 def edit_parkinglot(lot_id):
@@ -163,8 +163,6 @@ def edit_parkinglot(lot_id):
 
 
 
-
-
 @app.route('/delete_parkinglot/<int:lot_id>', methods=['POST'])
 @adminlogin_required
 def delete_parkinglot(lot_id):
@@ -179,6 +177,38 @@ def delete_parkinglot(lot_id):
         flash(f"Error deleting parking lot: {str(e)}" )
     
     return redirect(url_for('admin_dashboard'))
+
+
+
+
+
+
+@app.route('/spot/<int:spot_id>')
+@adminlogin_required
+def view_delete_parkingspot(spot_id):
+    spot = ParkingSpot.query.get_or_404(spot_id)
+    return render_template('admin_templates/view_delete_parkingspot.html', spot=spot)
+
+@app.route('/spot/<int:spot_id>/delete', methods=['POST'])
+@adminlogin_required
+def delete_parkingspot(spot_id):
+    spot = ParkingSpot.query.get_or_404(spot_id)
+    db.session.delete(spot)
+    db.session.commit()
+    flash(f'Spot {spot.spot_number} deleted successfully.', 'success')
+    return redirect(url_for('admin_dashboard'))
+
+
+
+
+
+
+@app.route('/users')
+@adminlogin_required
+def users_information():
+    users = User.query.all()
+    return render_template('admin_templates/users_information.html', users=users)
+
 
 
     

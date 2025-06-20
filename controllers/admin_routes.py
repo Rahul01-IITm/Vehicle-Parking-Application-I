@@ -130,14 +130,26 @@ def edit_parkinglot(lot_id):
             lot.capacity = new_capacity
 
             if new_capacity > old_capacity:
-                # Add new spots
-                for i in range(old_capacity + 1 , new_capacity + 1):
-                    new_spot = ParkingSpot(
-                        spot_number=f"S{i}",
-                        parking_lot_id=lot.id,
-                        is_available=True
-                    )
-                    db.session.add(new_spot)
+                # Fetch existing spot numbers in the lot
+                existing_spots = ParkingSpot.query.filter_by(parking_lot_id=lot.id).all()
+                existing_numbers = {spot.spot_number for spot in existing_spots}
+
+                num_new_spots = new_capacity - old_capacity
+                added = 0
+                i = 1
+                while added < num_new_spots:
+                    new_spot_number = f"S{i}"
+                    if new_spot_number not in existing_numbers:
+                        new_spot = ParkingSpot(
+                            spot_number=new_spot_number,
+                            parking_lot_id=lot.id,
+                            is_available=True,
+                            spot_type='Regular'
+                        )
+                        db.session.add(new_spot)
+                        existing_numbers.add(new_spot_number)
+                        added += 1
+                    i += 1
 
             elif new_capacity < old_capacity:
                 # Remove extra spots if they exist and are available
@@ -183,13 +195,13 @@ def delete_parkinglot(lot_id):
 
 
 
-@app.route('/spot/<int:spot_id>')
+@app.route('/view_delete_parkingspot/<int:spot_id>')
 @adminlogin_required
 def view_delete_parkingspot(spot_id):
     spot = ParkingSpot.query.get_or_404(spot_id)
     return render_template('admin_templates/view_delete_parkingspot.html', spot=spot)
 
-@app.route('/spot/<int:spot_id>/delete', methods=['POST'])
+@app.route('/delete_parkingspot/<int:spot_id>/delete', methods=['POST'])
 @adminlogin_required
 def delete_parkingspot(spot_id):
     spot = ParkingSpot.query.get_or_404(spot_id)
@@ -200,7 +212,7 @@ def delete_parkingspot(spot_id):
         db.session.delete(spot)
 
         # Update lot capacity
-        lot.capacity = ParkingSpot.query.filter_by(parking_lot_id=lot.id).count() - 1
+        lot.capacity = ParkingSpot.query.filter_by(parking_lot_id=lot.id).count() 
 
         db.session.commit()
         flash(f'Spot {spot.spot_number} deleted and capacity updated.', 'success')

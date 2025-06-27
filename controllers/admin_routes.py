@@ -46,7 +46,7 @@ def add_parkinglot():
         name = request.form['name']
         address = request.form['address']
         city = request.form['city']
-        state = request.form.get('state') # .get() for optional fields
+        state = request.form.get('state') # .get() for optional field
         zip_code = request.form.get('zip_code')
         capacity = int(request.form['capacity'])
         price = float(request.form['price'])

@@ -94,9 +94,8 @@
                             <td>{{ lot.address }}</td>
                             <td>{{ lot.available_spots }}</td>
                             <td>
-                                <form action method="POST">
-                                    <button type="submit" class="btn btn-sm btn-primary">Book</button>
-                                </form>
+                                <a href="{{ url_for('book_spot', lot_id=lot.id) }}" class="btn btn-sm btn-primary">Book</a>
+
                             </td>
                         </tr>
                         {% endfor %}

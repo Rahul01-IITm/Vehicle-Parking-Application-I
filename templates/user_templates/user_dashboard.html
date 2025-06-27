@@ -44,7 +44,7 @@
                             <td>{{ entry.id }}</td>
                             <td>{{ entry.location }}</td>
                             <td>{{ entry.vehicle_no }}</td>
-                            <td>{{ entry.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ entry.reservation_time.strftime('%Y-%m-%d %H:%M') }}</td>
                             <td>
                                 {% if entry.is_active %}
                                     <form action method="POST">

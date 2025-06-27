@@ -207,6 +207,10 @@ def delete_parkingspot(spot_id):
     spot = ParkingSpot.query.get_or_404(spot_id)
     lot = ParkingLot.query.get(spot.parking_lot_id)
 
+    if not spot.is_available:
+        flash(f"Spot {spot.spot_number} is currently occupied and cannot be deleted.", "danger")
+        return redirect(url_for('view_delete_parkingspot', spot_id=spot.id))
+
     if lot:
         # Delete the spot
         db.session.delete(spot)

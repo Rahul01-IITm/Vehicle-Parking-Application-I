@@ -227,6 +227,25 @@ def delete_parkingspot(spot_id):
 
 
 
+@app.route('/occupied_details/<int:spot_id>')
+@adminlogin_required
+def occupied_details(spot_id):
+    spot = ParkingSpot.query.get_or_404(spot_id)
+
+    if spot.is_available:
+        flash("This spot is currently available, no reservation to show.", "info")
+        return redirect(url_for('view_delete_parkingspot', spot_id=spot_id))
+
+    reservation = Reservation.query.filter_by(parking_spot_id=spot_id).order_by(Reservation.start_time.desc()).first()
+    if not reservation:
+        flash("No reservation found for this occupied spot.", "warning")
+        return redirect(url_for('view_delete_parkingspot', spot_id=spot_id))
+
+    return render_template('admin_templates/occupied_details.html', reservation=reservation, spot=spot)
+
+
+
+
 
 
 

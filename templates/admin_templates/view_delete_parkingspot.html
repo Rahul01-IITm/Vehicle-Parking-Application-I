@@ -7,9 +7,11 @@
 <style>
     /* Custom CSS for the Spot Details Card */
     .spot-details-card {
-        border-radius: 0.75rem; /* Softer, more modern corners */
+        border-radius: 0.75rem;
+        /* Softer, more modern corners */
         border: 1px solid #dee2e6;
-        overflow: hidden; /* Ensures footer corners match card corners */
+        overflow: hidden;
+        /* Ensures footer corners match card corners */
     }
 
     .spot-details-card .card-header {
@@ -39,9 +41,10 @@
         border-radius: 0.5rem;
         transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
     }
+
     .detail-item:hover {
         transform: translateY(-3px);
-        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
     }
 
     .detail-item .icon-background {
@@ -52,18 +55,21 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #0d6efd; /* Bootstrap primary color */
-        background-color: rgba(13, 110, 253, 0.1); /* A light, transparent blue */
+        color: #0d6efd;
+        /* Bootstrap primary color */
+        background-color: rgba(13, 110, 253, 0.1);
+        /* A light, transparent blue */
         font-size: 1.5rem;
         margin-right: 1rem;
     }
-    
+
     .detail-item .detail-label {
         font-size: 0.85rem;
-        color: #6c757d; /* Muted text color */
+        color: #6c757d;
+        /* Muted text color */
         margin-bottom: 0;
     }
-    
+
     .detail-item .detail-value {
         font-size: 1.1rem;
         font-weight: 500;
@@ -89,10 +95,11 @@
                 Spot {{ spot.spot_number }}
             </h2>
             {% if spot.is_available %}
-                <span class="badge rounded-pill bg-success-subtle text-success-emphasis status-badge">
-                    <i class="bi bi-check-circle-fill me-1"></i> Available
-                </span>
+            <span class="badge rounded-pill bg-success-subtle text-success-emphasis status-badge">
+                <i class="bi bi-check-circle-fill me-1"></i> Available
+            </span>
             {% else %}
+            <a href="{{ url_for('occupied_details', spot_id=spot.id) }}" class="text-decoration-none">
                 <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis status-badge">
                     <i class="bi bi-x-circle-fill me-1"></i> Occupied
                 </span>
@@ -135,7 +142,8 @@
             <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
                 <i class="bi bi-x-lg me-1"></i> Close
             </a>
-            <form method="POST" action="{{ url_for('delete_parkingspot', spot_id=spot.id) }}" onsubmit="return confirm('Are you sure you want to delete spot {{ spot.spot_number }}?');">
+            <form method="POST" action="{{ url_for('delete_parkingspot', spot_id=spot.id) }}"
+                onsubmit="return confirm('Are you sure you want to delete spot {{ spot.spot_number }}?');">
                 <button class="btn btn-danger" type="submit">
                     <i class="bi bi-trash-fill me-1"></i> Delete Spot
                 </button>

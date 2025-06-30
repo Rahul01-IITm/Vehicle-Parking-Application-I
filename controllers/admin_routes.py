@@ -2,7 +2,7 @@ from app import app
 from flask import render_template,request,redirect, url_for, flash, session
 from controllers.rbac import adminlogin_required
 from models import db, ParkingLot, ParkingSpot, Reservation, User
-import datetime
+from datetime import datetime 
 
 
 
@@ -27,12 +27,12 @@ def admin_dashboard():
         #     }
         #     parking_lots.append(lot_data)
 
-        return render_template('admin_templates/admin_dashboard.html', parking_lots=parking_lots_from_db)
+        return render_template('admin_templates/admin_dashboard.html', parking_lots=parking_lots_from_db,current_year=datetime.now().year)
 
     except Exception as e:
         app.logger.error(f"Error loading admin dashboard: {e}")
         flash('An error occurred while loading the dashboard. Please try again later.')
-        return render_template('admin_templates/admin_dashboard.html', parking_lots=[])
+        return render_template('admin_templates/admin_dashboard.html', parking_lots=[],current_year=datetime.now().year)
 
 
 
@@ -46,7 +46,7 @@ def add_parkinglot():
         name = request.form['name']
         address = request.form['address']
         city = request.form['city']
-        state = request.form.get('state') # .get() for optional field
+        state = request.form.get('state') 
         zip_code = request.form.get('zip_code')
         capacity = int(request.form['capacity'])
         price = float(request.form['price'])
@@ -65,7 +65,7 @@ def add_parkinglot():
             return redirect(url_for('add_parkinglot'))
 
         try:
-            # Create a new ParkingLot object
+            # new ParkingLot object
             new_lot = ParkingLot(
                 name=name,
                 address=address,
@@ -95,7 +95,7 @@ def add_parkinglot():
             return redirect(url_for('admin_dashboard')) # Redirect to admin dashboard after success
 
         except Exception as e:
-            db.session.rollback() # Rollback changes on error
+            db.session.rollback() 
             flash(f'An error occurred while adding the parking lot: {e}', 'danger')
             print(f"Error adding parking lot: {e}")
             # You might want to re-render the form with existing data here

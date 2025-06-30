@@ -4,7 +4,7 @@ from controllers.rbac import  user_required
 from models import db, ParkingLot, ParkingSpot, Reservation, User
 from sqlalchemy import or_
 from datetime import datetime, timezone
-
+# from decimal import Decimal
 
 
 
@@ -46,6 +46,8 @@ def user_dashboard():
         for lot in filtered_lots:
             available_spots = ParkingSpot.query.filter_by(parking_lot_id=lot.id, is_available=True).count()
             lot.available_spots = available_spots
+        if not filtered_lots:
+            flash(f'No parking lots found for "{search_query}".Please try a different location.','warning')
 
     return render_template(
         'user_templates/user_dashboard.html',
@@ -99,3 +101,35 @@ def book_spot(lot_id):
     )
 
 
+@app.route('/release/<int:reservation_id>', methods=['GET', 'POST'])
+def release_spot(reservation_id):
+    reservation = Reservation.query.get_or_404(reservation_id)
+
+    if request.method == 'POST':
+        
+        reservation.end_time = datetime.now()
+
+        
+        reservation.parking_spot.is_available = True
+
+        
+        reservation.status = "Completed"
+
+        
+        db.session.commit()
+        flash("Spot successfully released.", "success")
+        return redirect(url_for('user_dashboard'))
+
+    
+    release_time = datetime.now()
+
+    duration_in_hours = (release_time - reservation.start_time).total_seconds() / 3600
+    rate = float(reservation.parking_spot.parking_lot.price)
+    total_cost = round(duration_in_hours * rate, 2)
+
+    return render_template(
+        'user_templates/release_spot.html',
+        reservation=reservation,
+        release_time=release_time,
+        total_cost=total_cost
+    )

@@ -44,12 +44,10 @@
                             <td>{{ entry.id }}</td>
                             <td>{{ entry.location }}</td>
                             <td>{{ entry.vehicle_no }}</td>
-                            <td>{{ entry.reservation_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ entry.start_time.strftime('%Y-%m-%d %H:%M') }}</td>
                             <td>
-                                {% if entry.is_active %}
-                                    <form action method="POST">
-                                        <button type="submit" class="btn btn-sm btn-danger">Release</button>
-                                    </form>
+                                {% if entry.end_time == entry.start_time %}
+                                    <a href="#" class="btn btn-sm btn-danger">Release</a>
                                 {% else %}
                                     <span class="badge bg-success">Parked Out</span>
                                 {% endif %}

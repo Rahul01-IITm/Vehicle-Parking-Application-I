@@ -92,7 +92,7 @@ def add_parkinglot():
             db.session.bulk_save_objects(spot_list)
             db.session.commit()
             flash(f'Parking Lot "{name}" added successfully!', 'success')
-            return redirect(url_for('admin_dashboard')) # Redirect to admin dashboard after success
+            return redirect(url_for('admin_dashboard')) 
 
         except Exception as e:
             db.session.rollback() 

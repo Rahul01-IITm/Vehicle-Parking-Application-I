@@ -11,23 +11,22 @@ from datetime import datetime
 def admin_dashboard():
     try:
         
-        parking_lots_from_db = ParkingLot.query.order_by(ParkingLot.id).all()
+        parking_lots = ParkingLot.query.order_by(ParkingLot.id).all()
 
-        # Format data for Jinja2 template
-        # parking_lots = []
-        # for lot in parking_lots_from_db:
-        #     lot_data = {
-        #         'name': lot.name,
-        #         'spots': [
-        #             {
-        #                 'spot_number': spot.spot_number,
-        #                 'is_available': spot.is_available
-        #             } for spot in lot.spots  # assumes .spots is a relationship
-        #         ]
-        #     }
-        #     parking_lots.append(lot_data)
+        lots_with_active_reservations = {}
+        for lot in parking_lots:
+            active_found= False
+            for spot in lot.spots:
+                for reservation in spot.reservations:
+                    if reservation.start_time == reservation.end_time:
+                        active_found = True
+                        break
+                if active_found:
+                    break
+            lots_with_active_reservations[lot.id] = active_found
 
-        return render_template('admin_templates/admin_dashboard.html', parking_lots=parking_lots_from_db,current_year=datetime.now().year)
+
+        return render_template('admin_templates/admin_dashboard.html', parking_lots=parking_lots,lots_with_active_reservations=lots_with_active_reservations,current_year=datetime.now().year)
 
     except Exception as e:
         app.logger.error(f"Error loading admin dashboard: {e}")
@@ -180,15 +179,22 @@ def edit_parkinglot(lot_id):
 def delete_parkinglot(lot_id):
     lot = ParkingLot.query.get_or_404(lot_id)
 
+    
+    for spot in lot.spots:
+        if spot.reservations:
+            flash("Cannot delete parking lot. It has active reservations.", "warning")
+            return redirect(url_for('admin_dashboard'))
+
     try:
         db.session.delete(lot)
         db.session.commit()
-        flash(f"Parking lot'{lot.name}' deleted successfully.", "success")
+        flash(f"Parking lot '{lot.name}' deleted successfully.", "success")
     except Exception as e:
-        db.session.rollback()    
-        flash(f"Error deleting parking lot: {str(e)}" )
-    
+        db.session.rollback()
+        flash(f"Error deleting parking lot: {str(e)}", "danger")
+
     return redirect(url_for('admin_dashboard'))
+
 
 
 

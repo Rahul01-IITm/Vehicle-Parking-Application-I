@@ -3,7 +3,11 @@ from flask import render_template,request,redirect, url_for, flash, session
 from controllers.rbac import  user_required
 from models import db, ParkingLot, ParkingSpot, Reservation, User
 from sqlalchemy import or_
+from zoneinfo import ZoneInfo
 from datetime import datetime, timezone
+
+IST = ZoneInfo("Asia/Kolkata") 
+
 # from decimal import Decimal
 
 
@@ -24,6 +28,20 @@ def user_dashboard():
         .all()
     )
 
+    for reservation in parking_history:
+        start_time_from_db = reservation.start_time
+
+        if start_time_from_db.tzinfo is None:
+            start_time_utc = start_time_from_db.replace(tzinfo=timezone.utc)
+        else:
+            start_time_utc = start_time_from_db
+
+        reservation.start_time_ist = start_time_utc.astimezone(IST)
+
+        
+
+        
+        
     # Get search query if any
     search_query = request.args.get('search', '').strip()
 
@@ -72,18 +90,16 @@ def book_spot(lot_id):
     if not spot:
         flash('No available spots in this lot.', 'danger')
         return redirect(url_for('user_dashboard'))
+    
 
-    if request.method == 'POST':
-        vehicle_no = request.form.get('vehicle_no')
-
-       
+    if request.method == 'POST':              
         now = datetime.now(timezone.utc)
         reservation = Reservation(
             user_id=user_id,
             parking_spot_id=spot.id,
-            vehicle_no=vehicle_no,
+            vehicle_no=request.form['vehicle_no'],
             start_time=now,
-            end_time=now,  # keep start and end same if you're not handling duration yet
+            end_time=now,  #placeholder , updated on release              
             status='Confirmed'
         )
         spot.is_available = False
@@ -104,32 +120,42 @@ def book_spot(lot_id):
 @app.route('/release/<int:reservation_id>', methods=['GET', 'POST'])
 def release_spot(reservation_id):
     reservation = Reservation.query.get_or_404(reservation_id)
+    
+    start_time_from_db = reservation.start_time
+    if start_time_from_db.tzinfo is None:
+        start_time_utc = start_time_from_db.replace(tzinfo=timezone.utc)
+    else:
+        start_time_utc = start_time_from_db
+
+    
+    
+    now_utc = datetime.now(timezone.utc)
 
     if request.method == 'POST':
-        
-        reservation.end_time = datetime.now()
 
-        
-        reservation.parking_spot.is_available = True
-
-        
+        reservation.end_time = now_utc      
+        reservation.parking_spot.is_available = True        
         reservation.status = "Completed"
-
         
         db.session.commit()
         flash("Spot successfully released.", "success")
-        return redirect(url_for('user_dashboard'))
-
+        return redirect(url_for('user_dashboard'))    
     
-    release_time = datetime.now()
+    release_time_utc = now_utc
 
-    duration_in_hours = (release_time - reservation.start_time).total_seconds() / 3600
+    duration = release_time_utc - start_time_utc
+    duration_in_hours = duration.total_seconds() / 3600
+
     rate = float(reservation.parking_spot.parking_lot.price)
     total_cost = round(duration_in_hours * rate, 2)
+
+    release_time_ist = release_time_utc.astimezone(IST)
+    start_time_ist = start_time_utc.astimezone(IST)
 
     return render_template(
         'user_templates/release_spot.html',
         reservation=reservation,
-        release_time=release_time,
+        release_time=release_time_ist,
+        start_time=start_time_ist,
         total_cost=total_cost
     )

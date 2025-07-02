@@ -1,6 +1,7 @@
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime, timezone 
+from sqlalchemy import DateTime
 
 db = SQLAlchemy()
 
@@ -71,8 +72,8 @@ class Reservation(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     parking_spot_id = db.Column(db.Integer, db.ForeignKey('parking_spots.id'), nullable=False)
     vehicle_no = db.Column(db.String(20), nullable=False)
-    start_time = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
-    end_time = db.Column(db.DateTime, nullable=False)   # Should be timezone-aware when set
+    start_time = db.Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    end_time = db.Column(DateTime(timezone=True), nullable=True)   # Should be timezone-aware when set
     status = db.Column(db.String(50), default='Confirmed')
 
     def __repr__(self):

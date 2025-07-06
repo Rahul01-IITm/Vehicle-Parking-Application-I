@@ -76,6 +76,34 @@ class Reservation(db.Model):
     end_time = db.Column(DateTime(timezone=True), nullable=True)   # Should be timezone-aware when set
     status = db.Column(db.String(50), default='Confirmed')
 
+    
+    @property
+    def duration(self):
+        
+        if not self.start_time:
+            return None
+        effective_end_time = self.end_time or datetime.now(timezone.utc)
+        start = self.start_time.astimezone(timezone.utc)
+        end = effective_end_time.astimezone(timezone.utc)
+        return end - start
+
+    @property
+    def duration_display(self):
+        
+        d = self.duration
+        if not d:
+            return "N/A"
+        total_seconds = int(d.total_seconds())
+        days, remainder = divmod(total_seconds, 86400)
+        hours, remainder = divmod(remainder, 3600)
+        minutes, _ = divmod(remainder, 60)
+        if days > 0:
+            return f"{days} d {hours} hr {minutes} min"
+        elif hours > 0:
+            return f"{hours} hr {minutes} min"
+        else:
+            return f"{minutes} min"
+
     def __repr__(self):
         return f'<Reservation {self.id} for Spot ID {self.parking_spot_id} by User ID {self.user_id}>'
 
@@ -98,7 +126,7 @@ def setup_database(app_instance, db_instance):
                 full_name="Administrator",
                 is_admin=True # Set the is_admin flag to True
             )
-            predefined_admin.set_password("admin") # Set the password for the admin user
+            predefined_admin.set_password("admin") 
             db_instance.session.add(predefined_admin)
             try:
                 db_instance.session.commit()

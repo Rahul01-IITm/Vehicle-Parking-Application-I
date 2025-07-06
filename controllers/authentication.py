@@ -12,7 +12,6 @@ def home():
 
 
 
-
 @app.route('/login', methods=['GET', 'POST'])
 def login():
    
@@ -69,9 +68,6 @@ def login():
 
     # For GET requests or failed POST requests, render the login form
     return render_template('login.html')
-
-
-
 
 
 
@@ -144,6 +140,8 @@ def register():
 
     # For GET requests, render the registration form
     return render_template('register.html')
+
+
 
 @app.route('/logout', methods=["POST"])
 @user_required

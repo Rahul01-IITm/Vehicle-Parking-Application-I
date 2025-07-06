@@ -1,14 +1,12 @@
 from app import app
 from flask import render_template,request,redirect, url_for, flash, session
 from controllers.rbac import  user_required
-from models import db, ParkingLot, ParkingSpot, Reservation, User
+from models import db, ParkingLot, ParkingSpot, Reservation
 from sqlalchemy import or_
 from zoneinfo import ZoneInfo
 from datetime import datetime, timezone
 
 IST = ZoneInfo("Asia/Kolkata") 
-
-# from decimal import Decimal
 
 
 
@@ -18,7 +16,7 @@ IST = ZoneInfo("Asia/Kolkata")
 def user_dashboard():
     user_id = session.get('id')
 
-    # Get user's reservation history (latest first)
+    # user's reservation history 
     parking_history = (
         db.session.query(Reservation)
         .join(ParkingSpot)
@@ -29,6 +27,7 @@ def user_dashboard():
     )
 
     for reservation in parking_history:
+
         start_time_from_db = reservation.start_time
 
         if start_time_from_db.tzinfo is None:
@@ -38,9 +37,6 @@ def user_dashboard():
 
         reservation.start_time_ist = start_time_utc.astimezone(IST)
 
-        
-
-        
         
     # Get search query if any
     search_query = request.args.get('search', '').strip()
@@ -60,18 +56,27 @@ def user_dashboard():
             .all()
         )
 
-        # Add available_spots attribute to each lot
+        # Adding available_spots attribute to each lot
         for lot in filtered_lots:
             available_spots = ParkingSpot.query.filter_by(parking_lot_id=lot.id, is_available=True).count()
             lot.available_spots = available_spots
         if not filtered_lots:
             flash(f'No parking lots found for "{search_query}".Please try a different location.','warning')
 
+    available_lots = (
+        db.session.query(ParkingLot)
+        .join(ParkingSpot)
+        .filter(ParkingSpot.is_available == True)
+        .distinct()
+        .all()
+    )
+
     return render_template(
         'user_templates/user_dashboard.html',
         parking_history=parking_history,
         filtered_lots=filtered_lots,
         search_query=search_query,
+        available_lots=available_lots,
         current_year=datetime.now().year
 
     )

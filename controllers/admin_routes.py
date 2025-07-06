@@ -2,7 +2,11 @@ from app import app
 from flask import render_template,request,redirect, url_for, flash, session
 from controllers.rbac import adminlogin_required
 from models import db, ParkingLot, ParkingSpot, Reservation, User
-from datetime import datetime 
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata") 
+
 
 
 
@@ -14,15 +18,19 @@ def admin_dashboard():
         parking_lots = ParkingLot.query.order_by(ParkingLot.id).all()
 
         lots_with_active_reservations = {}
+
         for lot in parking_lots:
             active_found= False
             for spot in lot.spots:
-                for reservation in spot.reservations:
-                    if reservation.start_time == reservation.end_time:
-                        active_found = True
-                        break
-                if active_found:
+                latest_reservation = None
+                if spot.reservations:
+                    latest_reservation = max(spot.reservations, key=lambda r: r.start_time, default=None)
+                spot.active_reservation = latest_reservation
+
+                if latest_reservation and latest_reservation.start_time == latest_reservation.end_time:
+                    active_found = True
                     break
+                
             lots_with_active_reservations[lot.id] = active_found
 
 
@@ -179,21 +187,34 @@ def edit_parkinglot(lot_id):
 def delete_parkinglot(lot_id):
     lot = ParkingLot.query.get_or_404(lot_id)
 
+    has_occupied_spots = ParkingSpot.query.filter_by(parking_lot_id=lot.id,is_available=False).first()
+    if has_occupied_spots:
+        flash("Cannot delete parking lot. It has occupied spots.", "warning")
+        return redirect(url_for('admin_dashboard'))
     
-    for spot in lot.spots:
-        if spot.reservations:
-            flash("Cannot delete parking lot. It has active reservations.", "warning")
-            return redirect(url_for('admin_dashboard'))
-
     try:
         db.session.delete(lot)
         db.session.commit()
-        flash(f"Parking lot '{lot.name}' deleted successfully.", "success")
+        flash(f"Paking lot '{lot.name} deleted successfully.","success")
     except Exception as e:
         db.session.rollback()
-        flash(f"Error deleting parking lot: {str(e)}", "danger")
-
+        flash(f"Error deleting parking lot: {str(e)}","danger")
     return redirect(url_for('admin_dashboard'))
+
+    # for spot in lot.spots:
+    #     if spot.reservations:
+    #         flash("Cannot delete parking lot. It has active reservations.", "warning")
+    #         return redirect(url_for('admin_dashboard'))
+
+    # try:
+    #     db.session.delete(lot)
+    #     db.session.commit()
+    #     flash(f"Parking lot '{lot.name}' deleted successfully.", "success")
+    # except Exception as e:
+    #     db.session.rollback()
+    #     flash(f"Error deleting parking lot: {str(e)}", "danger")
+
+    # return redirect(url_for('admin_dashboard'))
 
 
 
@@ -206,6 +227,7 @@ def delete_parkinglot(lot_id):
 def view_delete_parkingspot(spot_id):
     spot = ParkingSpot.query.get_or_404(spot_id)
     return render_template('admin_templates/view_delete_parkingspot.html', spot=spot)
+
 
 @app.route('/delete_parkingspot/<int:spot_id>/delete', methods=['POST'])
 @adminlogin_required
@@ -250,7 +272,27 @@ def occupied_details(spot_id):
     return render_template('admin_templates/occupied_details.html', reservation=reservation, spot=spot)
 
 
+@app.route('/admin/parking-records')
+@adminlogin_required
+def view_parking_records():  
 
+    reservations = Reservation.query.order_by(Reservation.start_time.desc()).all()
+
+
+    for reservation in reservations:
+        if reservation.start_time:
+            if reservation.start_time.tzinfo is None:
+                reservation.start_time_ist = reservation.start_time.replace(tzinfo=timezone.utc).astimezone(IST)
+            else:
+                reservation.start_time_ist = reservation.start_time.astimezone(IST)
+        if reservation.end_time:
+            if reservation.end_time.tzinfo is None:
+                reservation.end_time_ist = reservation.end_time.replace(tzinfo=timezone.utc).astimezone(IST)
+            else:
+                reservation.end_time_ist = reservation.end_time.astimezone(IST)
+
+    
+    return render_template('admin_templates/view_parking_records.html', reservations=reservations)
 
 
 

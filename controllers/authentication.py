@@ -1,6 +1,6 @@
 from app import app 
 from models import User,db
-from controllers.rbac import user_required, adminlogin_required
+from controllers.rbac import user_required
 from werkzeug.security import check_password_hash , generate_password_hash 
 from flask import render_template , request, redirect , url_for, flash , session 
 
@@ -64,7 +64,7 @@ def login():
                 return redirect(url_for('index')) # Default redirect
 
         # If no user or admin credentials matched
-        flash('Invalid username or password. Please try again.', 'danger') # Added 'danger' category for flash
+        flash('Invalid username or password. Please try again.', 'danger') 
 
     # For GET requests or failed POST requests, render the login form
     return render_template('login.html')
@@ -93,7 +93,7 @@ def register():
         password = request.form.get('password')
 
         if not username or not email or not password:
-            flash('Username, Email, and Password are required.')
+            flash('Username, Email, and Password are required.','warning')
             return render_template('register.html')
 
         if len(password) < 6:

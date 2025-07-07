@@ -302,6 +302,14 @@ def view_parking_records():
 @adminlogin_required
 def users_information():
     users = User.query.all()
+    for user in users:
+        if user.registration_date:
+            if user.registration_date.tzinfo is None:
+                user.registration_date_ist = user.registration_date.replace(tzinfo=timezone.utc).astimezone(IST)
+            else:
+                user.registration_date_ist  = user.registration_date.astimezone(IST)
+
+    
     return render_template('admin_templates/users_information.html', users=users)
 
 

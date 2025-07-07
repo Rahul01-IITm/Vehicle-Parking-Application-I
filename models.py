@@ -16,7 +16,7 @@ class User(db.Model):
     password_hash = db.Column(db.String(200), nullable=False)
     full_name = db.Column(db.String(150), nullable=True)
     pin_code = db.Column(db.String(20), nullable=True, unique=True)
-    registration_date = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)) 
+    registration_date = db.Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)) 
 
     is_admin = db.Column(db.Boolean, default=False, nullable=False)
 

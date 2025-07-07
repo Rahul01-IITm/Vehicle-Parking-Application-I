@@ -33,7 +33,7 @@
                                 <span class="badge bg-secondary">No</span>
                             {% endif %}
                         </td>
-                        <td>{{ user.registration_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ user.registration_date_ist.strftime('%b %d, %I %M %P') }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>

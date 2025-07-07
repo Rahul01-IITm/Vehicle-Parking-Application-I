@@ -265,9 +265,15 @@ def occupied_details(spot_id):
         return redirect(url_for('view_delete_parkingspot', spot_id=spot_id))
 
     reservation = Reservation.query.filter_by(parking_spot_id=spot_id).order_by(Reservation.start_time.desc()).first()
+    
     if not reservation:
         flash("No reservation found for this occupied spot.", "warning")
         return redirect(url_for('view_delete_parkingspot', spot_id=spot_id))
+    if reservation.start_time:
+        if reservation.start_time.tzinfo is None:
+            reservation.start_time_ist = reservation.start_time.replace(tzinfo=timezone.utc).astimezone(IST)
+        else:
+            reservation.start_time_ist = reservation.start_time.astimezone(IST)
 
     return render_template('admin_templates/occupied_details.html', reservation=reservation, spot=spot)
 

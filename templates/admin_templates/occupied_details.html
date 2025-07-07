@@ -16,10 +16,10 @@
                     <p><strong>Vehicle Number:</strong> {{ reservation.vehicle_no }}</p>
                 </div>
                 <div class="col-md-6">
-                    <p><strong>Parking Start Time:</strong> {{ reservation.start_time_ist.strftime('%d/%m/%Y %H:%M') }}</p>
+                    <p><strong>Parking Start Time:</strong> {{ reservation.start_time_ist.strftime('%b %d , %I %M %p') }}</p>
                     <!-- <p><strong>Parking End Time:</strong> {{ reservation.end_time.strftime('%d/%m/%Y %H:%M') }}</p> -->
                     <p><strong>Status:</strong> {{ reservation.status }}</p>
-                    <!-- Optional: Estimated Cost if you're calculating it -->
+                    
                     <!-- <p><strong>Estimated Cost:</strong> ₹{{ reservation.estimated_cost }}</p> -->
                 </div>
             </div>

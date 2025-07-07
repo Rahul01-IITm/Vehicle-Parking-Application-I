@@ -75,6 +75,7 @@ class Reservation(db.Model):
     start_time = db.Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
     end_time = db.Column(DateTime(timezone=True), nullable=True)   # Should be timezone-aware when set
     status = db.Column(db.String(50), default='Confirmed')
+    total_cost = db.Column(db.Float, nullable=True)
 
     
     @property

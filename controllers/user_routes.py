@@ -123,29 +123,19 @@ def book_spot(lot_id):
 
 
 @app.route('/release/<int:reservation_id>', methods=['GET', 'POST'])
+@user_required
 def release_spot(reservation_id):
     reservation = Reservation.query.get_or_404(reservation_id)
+
     
     start_time_from_db = reservation.start_time
     if start_time_from_db.tzinfo is None:
         start_time_utc = start_time_from_db.replace(tzinfo=timezone.utc)
     else:
         start_time_utc = start_time_from_db
-
     
     
     now_utc = datetime.now(timezone.utc)
-
-    if request.method == 'POST':
-
-        reservation.end_time = now_utc      
-        reservation.parking_spot.is_available = True        
-        reservation.status = "Completed"
-        
-        db.session.commit()
-        flash("Spot successfully released.", "success")
-        return redirect(url_for('user_dashboard'))    
-    
     release_time_utc = now_utc
 
     duration = release_time_utc - start_time_utc
@@ -153,6 +143,20 @@ def release_spot(reservation_id):
 
     rate = float(reservation.parking_spot.parking_lot.price)
     total_cost = round(duration_in_hours * rate, 2)
+
+
+    if request.method == 'POST':
+
+        reservation.end_time = now_utc      
+        reservation.parking_spot.is_available = True        
+        reservation.status = "Completed"
+        reservation.total_cost = total_cost   
+    
+        db.session.commit()
+        flash("Spot successfully released.", "success")
+        return redirect(url_for('user_dashboard'))    
+    
+    
 
     release_time_ist = release_time_utc.astimezone(IST)
     start_time_ist = start_time_utc.astimezone(IST)

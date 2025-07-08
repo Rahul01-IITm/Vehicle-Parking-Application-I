@@ -2,6 +2,7 @@ from app import app
 from flask import render_template,request,redirect, url_for, flash, session
 from controllers.rbac import adminlogin_required
 from models import db, ParkingLot, ParkingSpot, Reservation, User
+from sqlalchemy import func
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -32,7 +33,7 @@ def admin_dashboard():
                     break
                 
             lots_with_active_reservations[lot.id] = active_found
-
+        
 
         return render_template('admin_templates/admin_dashboard.html', parking_lots=parking_lots,lots_with_active_reservations=lots_with_active_reservations,current_year=datetime.now().year)
 
@@ -201,25 +202,7 @@ def delete_parkinglot(lot_id):
         flash(f"Error deleting parking lot: {str(e)}","danger")
     return redirect(url_for('admin_dashboard'))
 
-    # for spot in lot.spots:
-    #     if spot.reservations:
-    #         flash("Cannot delete parking lot. It has active reservations.", "warning")
-    #         return redirect(url_for('admin_dashboard'))
-
-    # try:
-    #     db.session.delete(lot)
-    #     db.session.commit()
-    #     flash(f"Parking lot '{lot.name}' deleted successfully.", "success")
-    # except Exception as e:
-    #     db.session.rollback()
-    #     flash(f"Error deleting parking lot: {str(e)}", "danger")
-
-    # return redirect(url_for('admin_dashboard'))
-
-
-
-
-
+    
 
 
 @app.route('/view_delete_parkingspot/<int:spot_id>')
@@ -316,7 +299,34 @@ def users_information():
                 user.registration_date_ist  = user.registration_date.astimezone(IST)
 
     
-    return render_template('admin_templates/users_information.html', users=users)
+    return render_template('admin_templates/users_information.html', users=users,current_year=datetime.now().year)
+
+
+@app.route('/admin_summary')
+@adminlogin_required
+def admin_summary():
+    total_revenue = db.session.query(func.coalesce(func.sum(Reservation.total_cost), 0)).scalar()
+    total_reservations = db.session.query(func.count(Reservation.id)).scalar()
+    total_users = db.session.query(func.count(User.id)).scalar()
+    total_parking_lots = db.session.query(func.count(ParkingLot.id)).scalar()
+
+    earnings_by_lot = db.session.query(
+        ParkingLot.name,
+        func.coalesce(func.sum(Reservation.total_cost), 0).label('revenue')
+    ).select_from(ParkingLot)\
+     .join(ParkingLot.spots)\
+     .join(ParkingSpot.reservations)\
+     .group_by(ParkingLot.id)\
+     .all()
+
+    return render_template('admin_templates/admin_summary.html',
+        total_revenue=total_revenue,
+        total_reservations=total_reservations,
+        total_users=total_users,
+        total_parking_lots=total_parking_lots,
+        earnings_by_lot=earnings_by_lot,
+        current_year=datetime.now().year
+    )
 
 
 

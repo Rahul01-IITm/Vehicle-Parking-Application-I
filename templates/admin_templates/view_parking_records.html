@@ -23,6 +23,7 @@
                     <th>Start Time</th>
                     <th>End Time</th>
                     <th>Duration</th>
+                    <th>Total Cost</th>
                     <th>Status</th>
                 </tr>
             </thead>
@@ -44,6 +45,7 @@
                         {% endif %}
                     </td>
                     <td>{{ r.duration_display }}</td>
+                    <td>₹{{ r.total_cost }}</td>
                     <td>
                         {% if r.status == 'Confirmed' %}
                             <span class="badge bg-success">Confirmed</span>

@@ -2,7 +2,7 @@ from app import app
 from flask import render_template,request,redirect, url_for, flash, session
 from controllers.rbac import adminlogin_required
 from models import db, ParkingLot, ParkingSpot, Reservation, User
-from sqlalchemy import func
+from sqlalchemy import func, case
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -323,6 +323,13 @@ def admin_summary():
      .join(ParkingSpot.reservations)\
      .group_by(ParkingLot.id)\
      .all()
+    
+    spot_summary = db.session.query(
+        ParkingLot.name,
+        func.count(ParkingSpot.id).label('total_spots'),
+        func.sum(case((ParkingSpot.is_available == True, 1),else_ =0)).label('available_spots'),
+        func.sum(case((ParkingSpot.is_available == False, 1),else_=0)).label('occupied_spots')
+    ).join(ParkingLot.spots).group_by(ParkingLot.id).all()
 
     return render_template('admin_templates/admin_summary.html',
         total_revenue=total_revenue,
@@ -330,6 +337,7 @@ def admin_summary():
         total_users=total_users,
         total_parking_lots=total_parking_lots,
         earnings_by_lot=earnings_by_lot,
+        spot_summary=spot_summary,
         current_year=datetime.now().year
     )
 

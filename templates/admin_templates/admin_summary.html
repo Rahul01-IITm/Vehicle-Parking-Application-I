@@ -11,7 +11,7 @@
             <div class="card text-white bg-primary">
                 <div class="card-body text-center">
                     <h5>Total Revenue</h5>
-                    <p class="h4">₹{{ total_revenue or 0 }}</p>
+                    <p class="h4">₹{{'%.2f' % total_revenue or 0 }}</p>
                 </div>
             </div>
         </div>
@@ -41,27 +41,87 @@
         </div>
     </div>
 
-    <h3 class="mb-3">Earnings by Parking Lot</h3>
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped table-hover">
-            <thead class="table-dark">
-                <tr>
-                    <th>Parking Lot</th>
-                    <th>Total Revenue (₹)</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for lot, revenue in earnings_by_lot %}
-                    <tr>
-                        <td>{{ lot }}</td>
-                        <td>{{ revenue }}</td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="2" class="text-center">No earnings data available.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+
+
+    <!-- Charts Section -->
+    <h3 class="mb-4 text-center">Statistical Charts</h3>
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card shadow p-3">
+                <h5 class="text-center mb-3">Revenue from each parking lot</h5>
+                <canvas id="revenueChart" height="250"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow p-3">
+                <h5 class="text-center mb-3">Availability across parking lots</h5>
+                <canvas id="availabilityChart" height="250"></canvas>
+            </div>
+        </div>
     </div>
+    
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Revenue Data
+    const lotNames = {{ earnings_by_lot | map(attribute=0) | list | tojson }};
+    const revenues = {{ earnings_by_lot | map(attribute=1) | list | tojson }};
+
+    // Availability Data
+    const spotLabels = {{ spot_summary | map(attribute=0) | list | tojson }};
+    const availableData = {{ spot_summary | map(attribute=2) | list | tojson }};
+    const occupiedData = {{ spot_summary | map(attribute=3) | list | tojson }};
+
+    // Donut Chart: Revenue by Lot
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'doughnut',
+        data: {
+            labels: lotNames,
+            datasets: [{
+                label: 'Revenue',
+                data: revenues,
+                backgroundColor: ['#36A2EB', '#4BC0C0', '#FFCE56', '#FF6384', '#9966FF']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    // Bar Chart: Spot Availability
+    new Chart(document.getElementById('availabilityChart'), {
+        type: 'bar',
+        data: {
+            labels: spotLabels,
+            datasets: [
+                {
+                    label: 'Available',
+                    data: availableData,
+                    backgroundColor: '#4BC0C0'
+                },
+                {
+                    label: 'Occupied',
+                    data: occupiedData,
+                    backgroundColor: '#FF6384'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                x: { stacked: true },
+                y: { stacked: true, beginAtZero: true }
+            },
+            plugins: {
+                legend: { position: 'top' }
+            }
+        }
+    });
+</script>
+
+
 {% endblock %}

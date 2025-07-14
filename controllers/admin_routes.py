@@ -190,8 +190,13 @@ def delete_parkinglot(lot_id):
 
     has_occupied_spots = ParkingSpot.query.filter_by(parking_lot_id=lot.id,is_available=False).first()
     if has_occupied_spots:
-        flash("Cannot delete parking lot. It has occupied spots.", "warning")
+        flash("Cannot delete parking lot. It has occupied spots.", "danger")
         return redirect(url_for('admin_dashboard'))
+    
+    for spot in lot.spots:
+        if spot.reservations:  
+            flash("Cannot delete parking lot. It has reservation history.", "warning")
+            return redirect(url_for('admin_dashboard'))
     
     try:
         db.session.delete(lot)

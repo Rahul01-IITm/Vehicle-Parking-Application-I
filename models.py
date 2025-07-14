@@ -42,8 +42,7 @@ class ParkingLot(db.Model):
     state = db.Column(db.String(100), nullable=True)
     zip_code = db.Column(db.String(20), nullable=True)
     capacity = db.Column(db.Integer, nullable=False, default=0)
-    latitude = db.Column(db.Float, nullable=True)
-    longitude = db.Column(db.Float, nullable=True)
+    
 
     price = db.Column(db.Numeric(precision=10,scale=2), nullable=False,default=0.00)
 

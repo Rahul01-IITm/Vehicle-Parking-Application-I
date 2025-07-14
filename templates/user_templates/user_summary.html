@@ -1,0 +1,68 @@
+{% extends "user_templates/base.html" %}
+
+{% block title %}User Summary - Vehicle Parking{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+    <h2 class="mb-3">Your Parking Lot Usage Summary</h2>
+    <p class="lead text-muted">This chart shows how many times you've reserved parking spots in each parking lot.</p>
+    <canvas id="usageChart"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const ctx = document.getElementById('usageChart').getContext('2d');
+    const usageChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ labels | tojson }},            
+            datasets: [{
+                label: 'Number of Reservations',
+                data: {{ data | tojson }},
+                backgroundColor: ['#a0e3a0', '#89c2f0', '#f5a6a6', '#ffd699'],
+                borderColor: '#ccc',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 30,
+                    title: {
+                        display: true,
+                        text: 'Number of Reservations',
+                        font: {
+                            size: 18, 
+                            weight: 'bold'
+                        }
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Parking Lots',
+                        font: {
+                            size: 18,
+                            weight: 'bold'
+                        }
+                    },
+                    ticks: {
+                        font:{
+                            size: 14
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

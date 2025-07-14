@@ -41,7 +41,7 @@
 <body>
 
     <!-- Navigation Bar -->
-    <nav class="navbar navbar-expand-lg navbar-dark sticky-top"> {# Changed to navbar-dark for dark background #}
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top"> 
         <div class="container-fluid">
             <a class="navbar-brand" >User Panel</a>
             
@@ -52,10 +52,10 @@
             <div class="collapse navbar-collapse">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" >Home</a>
+                        <a class="nav-link" href="{{url_for('user_dashboard')}}" >Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" >Summary</a> {# Placeholder link for user summary #}
+                        <a class="nav-link" href="{{url_for('user_summary')}}">Summary</a> 
                     </li>
                 </ul>
                 <form action="{{ url_for('logout') }}" method="post" class="d-flex">
@@ -67,7 +67,7 @@
 
     <!-- Main Content Block -->
     <main class="container py-4">
-        {# Display flash messages if any exist #}
+        {# flash messages #}
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}

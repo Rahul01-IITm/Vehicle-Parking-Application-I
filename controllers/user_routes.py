@@ -2,7 +2,7 @@ from app import app
 from flask import render_template,request,redirect, url_for, flash, session
 from controllers.rbac import  user_required
 from models import db, ParkingLot, ParkingSpot, Reservation
-from sqlalchemy import or_
+from sqlalchemy import or_, func
 from zoneinfo import ZoneInfo
 from datetime import datetime, timezone
 
@@ -50,7 +50,8 @@ def user_dashboard():
                     ParkingLot.name.ilike(f"%{search_query}%"),
                     ParkingLot.address.ilike(f"%{search_query}%"),
                     ParkingLot.zip_code.ilike(f"%{search_query}%"),
-                    ParkingLot.city.ilike(f"%{search_query}%")
+                    ParkingLot.city.ilike(f"%{search_query}%"),
+                    ParkingLot.state.ilike(f"%{search_query}%")
                 )
             )
             .all()
@@ -168,3 +169,25 @@ def release_spot(reservation_id):
         start_time=start_time_ist,
         total_cost=total_cost
     )
+
+
+
+@app.route("/user_summary")
+@user_required
+def user_summary():
+    user_id = session.get('id')
+
+    usage_data = (
+        db.session.query(ParkingLot.name, func.count(Reservation.id))
+        .join(ParkingSpot, Reservation.parking_spot_id == ParkingSpot.id)
+        .join(ParkingLot, ParkingSpot.parking_lot_id == ParkingLot.id)
+        .filter(Reservation.user_id == user_id)
+        .group_by(ParkingLot.name)
+        .order_by(ParkingLot.name)
+        .all()
+    )
+
+    labels = [row[0] for row in usage_data]
+    data = [row[1] for row in usage_data]
+
+    return render_template("user_templates/user_summary.html",labels=labels, data=data)

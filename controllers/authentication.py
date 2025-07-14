@@ -21,7 +21,7 @@ def login():
         if session.get("role") == "admin":
             return redirect(url_for('admin_dashboard'))
         elif session.get("role") == "user":
-            return redirect(url_for('user_dashboard')) # Or your general user dashboard
+            return redirect(url_for('user_dashboard')) 
         else:
             return redirect(url_for('index'))
 

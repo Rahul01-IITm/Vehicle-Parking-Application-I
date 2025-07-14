@@ -152,3 +152,37 @@ def logout():
         session.pop("role")
 
     return redirect(url_for("login"))
+
+
+@app.route('/edit_profile',methods=['GET','POST'])
+def edit_profile():
+    if 'id' not in session:
+        flash("you must be logged in to access this page .",'warning')
+        return redirect('/login')
+    current_user_id = session['id']
+    user = User.query.get(current_user_id)
+
+    if not user:
+        flash("user not found.","danger")
+        return redirect('/login')
+    if request.method == 'POST':
+       new_name = request.form.get('full_name')
+       new_email = request.form.get('email')
+       new_password = request.form.get('password')
+
+       user.full_name = new_name
+       user.email = new_email
+
+       if new_password:
+           user.set_password(new_password)
+
+       try:
+           db.session.commit()
+           flash("Profile updated successfully.","success")
+       except Exception as e:
+           db.session.rollback()
+           flash(f"Error updating profile: {str(e)}","danger")
+       return redirect('/admin_dashboard' if user.is_admin else '/user_dashboard')
+    
+    return render_template('edit_profile.html',user=user)
+           

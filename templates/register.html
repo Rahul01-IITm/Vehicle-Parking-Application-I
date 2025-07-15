@@ -4,6 +4,8 @@
 Register - Vehicle Parking
 {% endblock %}
 
+{% block body_wrapper_class %}container py-5{% endblock %}
+
 {% block content %}
 <div class="container mt-5">
     <div class="row justify-content-center">
@@ -42,7 +44,7 @@ Register - Vehicle Parking
                         </div>
 
                         <div class="mb-3">
-                            <label for="pin_code" class="form-label">Pin Code (Optional):</label> {# Changed label #}
+                            <label for="pin_code" class="form-label">Pin Code (Optional):</label> 
                             <input type="text" id="pin_code" name="pin_code" class="form-control"> {# Changed id and name #}
                         </div>
 

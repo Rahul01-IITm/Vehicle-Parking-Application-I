@@ -1,7 +1,6 @@
 from app import app 
 from models import User,db
 from controllers.rbac import user_required
-from werkzeug.security import check_password_hash , generate_password_hash 
 from flask import render_template , request, redirect , url_for, flash , session 
 
 
@@ -112,10 +111,7 @@ def register():
             flash('Email already registered. Please use a different email or login.')
             return render_template('register.html')
 
-        if pin_code and User.query.filter_by(pin_code=pin_code).first():
-            flash('Pin code already registered. Please use a different one.')
-            return render_template('register.html')
-
+        
 
         new_user = User(
             username=username,

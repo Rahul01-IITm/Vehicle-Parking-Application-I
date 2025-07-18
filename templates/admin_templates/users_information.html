@@ -2,7 +2,27 @@
 
 {% block content %}
 <div class="container my-5">
-    <h2 class="mb-4">Registered Users</h2>
+    <div class="row align-items-center mb-4">
+        <div class="col-md-6">
+            <h2 class="fw-semibold">Registered Users</h2>
+        </div>
+        <div class="col-md-6">
+            <form method="get" class="d-flex justify-content-end">
+                <div class="input-group" style="max-width: 400px;">
+                    <input 
+                        type="text" 
+                        name="search" 
+                        class="form-control" 
+                        placeholder="Search by username, email, or name" 
+                        value="{{ search_query }}"
+                    >
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-search me-1"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     {% if users %}
         <div class="table-responsive">
@@ -33,14 +53,16 @@
                                 <span class="badge bg-secondary">No</span>
                             {% endif %}
                         </td>
-                        <td>{{ user.registration_date_ist.strftime('%b %d, %I %M %P') }}</td>
+                        <td>{{ user.registration_date_ist.strftime('%b %d, %I:%M %p') }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
     {% else %}
-        <div class="alert alert-info">No users registered yet.</div>
+        <div class="alert alert-info mt-4">
+            No users found for the query '{{ search_query }}'.
+        </div>
     {% endif %}
 </div>
 {% endblock %}

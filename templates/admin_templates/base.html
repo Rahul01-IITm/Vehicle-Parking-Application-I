@@ -52,9 +52,9 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{{url_for('users_information')}}">Users</a> 
                     </li>
-                    <li class="nav-item">
+                    <!-- <li class="nav-item">
                         <a class="nav-link" href="#">Search</a> {# Replace # with url_for('admin_search') #}
-                    </li>
+                    </li> -->
                     <li class="nav-item">
                         <a class="nav-link" href="{{url_for('admin_summary')}}">Summary</a> 
                     </li>
@@ -68,7 +68,7 @@
 
     <!-- Main Content Block -->
     <main class="container py-4">
-        {# Display flash messages if any exist #}
+        
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}

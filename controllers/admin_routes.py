@@ -2,7 +2,7 @@ from app import app
 from flask import render_template, request, redirect, url_for, flash
 from controllers.rbac import adminlogin_required
 from models import db, ParkingLot, ParkingSpot, Reservation, User
-from sqlalchemy import func, case
+from sqlalchemy import func, case,  or_
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -299,7 +299,20 @@ def occupied_details(spot_id):
 @app.route("/view_parking_records")
 @adminlogin_required
 def view_parking_records():
-    reservations = Reservation.query.order_by(Reservation.start_time.desc()).all()
+    search_query = request.args.get("search", "").strip()
+
+    if search_query:
+        reservations = Reservation.query.join(User).join(ParkingSpot).join(ParkingLot).filter(
+            or_(
+                User.full_name.ilike(f"%{search_query}%"),
+                User.email.ilike(f"%{search_query}%"),
+                Reservation.vehicle_no.ilike(f"%{search_query}%"),
+                ParkingLot.name.ilike(f"%{search_query}%")
+            
+            )
+        ).order_by(Reservation.start_time.desc()).all()
+    else:
+        reservations = Reservation.query.order_by(Reservation.start_time.desc()).all()
 
     for reservation in reservations:
         if reservation.start_time:
@@ -318,14 +331,28 @@ def view_parking_records():
                 reservation.end_time_ist = reservation.end_time.astimezone(IST)
 
     return render_template(
-        "admin_templates/view_parking_records.html", reservations=reservations
+        "admin_templates/view_parking_records.html",
+        reservations=reservations,
+        search_query=search_query
     )
 
 
 @app.route("/users_information")
 @adminlogin_required
 def users_information():
-    users = User.query.all()
+    search_query = request.args.get("search", "").strip()
+
+    if search_query:
+        users = User.query.filter(
+            or_(
+                User.username.ilike(f"%{search_query}%"),
+                User.email.ilike(f"%{search_query}%"),
+                User.full_name.ilike(f"%{search_query}%")
+            )
+        ).all()
+    else:
+        users = User.query.all()
+
     for user in users:
         if user.registration_date:
             if user.registration_date.tzinfo is None:
@@ -338,6 +365,7 @@ def users_information():
     return render_template(
         "admin_templates/users_information.html",
         users=users,
+        search_query=search_query,
         current_year=datetime.now().year,
     )
 

@@ -73,16 +73,12 @@ def login():
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
-   
- 
     if session.get('id'):
         flash('You are already logged in.', 'info')
-       
         if session.get("role") == "admin": 
             return redirect(url_for('admin_dashboard'))
         else:
             return redirect(url_for('user_dashboard'))
-
 
     if request.method == 'POST':
         username = request.form.get('username')
@@ -90,28 +86,29 @@ def register():
         full_name = request.form.get('full_name')
         pin_code = request.form.get('pin_code')
         password = request.form.get('password')
+        confirm_password = request.form.get('confirm_password')  
 
-        if not username or not email or not password:
-            flash('Username, Email, and Password are required.','warning')
+        if not username or not email or not password or not confirm_password:
+            flash('Username, Email, Password, and Confirm Password are required.', 'warning')
             return render_template('register.html')
 
         if len(password) < 6:
-            flash('Password must be at least 6 characters long.')
+            flash('Password must be at least 6 characters long.', 'warning')
             return render_template('register.html')
 
-        
+        if password != confirm_password:
+            flash('Passwords do not match.', 'danger')  
+            return render_template('register.html')
+
         existing_user_by_username = User.query.filter_by(username=username).first()
         if existing_user_by_username:
-            flash('Username already taken. Please choose a different one.')
+            flash('Username already taken. Please choose a different one.', 'warning')
             return render_template('register.html')
 
-        
         existing_user_by_email = User.query.filter_by(email=email).first()
         if existing_user_by_email:
-            flash('Email already registered. Please use a different email or login.')
+            flash('Email already registered. Please use a different email or login.', 'warning')
             return render_template('register.html')
-
-        
 
         new_user = User(
             username=username,
@@ -120,7 +117,7 @@ def register():
             pin_code=pin_code if pin_code else None,
             is_admin=False 
         )
-        new_user.set_password(password) # Hash the password
+        new_user.set_password(password)
 
         try:
             db.session.add(new_user)
@@ -129,13 +126,12 @@ def register():
             return redirect(url_for('login'))
         except Exception as e:
             db.session.rollback()
-            flash(f'An unexpected error occurred during registration: {e}')
-            # Log the full exception for debugging
+            flash(f'An unexpected error occurred during registration: {e}', 'danger')
             print(f"Error during user registration: {e}")
             return render_template('register.html')
 
-    # For GET requests, render the registration form
     return render_template('register.html')
+
 
 
 

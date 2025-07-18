@@ -1,10 +1,11 @@
 from app import app
 from flask import render_template,request,redirect, url_for, flash, session
 from controllers.rbac import  user_required
-from models import db, ParkingLot, ParkingSpot, Reservation
+from models import db, ParkingLot, ParkingSpot, Reservation,User
 from sqlalchemy import or_, func
 from zoneinfo import ZoneInfo
 from datetime import datetime, timezone
+
 
 IST = ZoneInfo("Asia/Kolkata") 
 
@@ -15,6 +16,7 @@ IST = ZoneInfo("Asia/Kolkata")
 @user_required
 def user_dashboard():
     user_id = session.get('id')
+    current_user=User.query.get(user_id)
 
     # user's reservation history 
     parking_history = (
@@ -74,6 +76,7 @@ def user_dashboard():
 
     return render_template(
         'user_templates/user_dashboard.html',
+        current_user=current_user,
         parking_history=parking_history,
         filtered_lots=filtered_lots,
         search_query=search_query,
@@ -119,7 +122,7 @@ def book_spot(lot_id):
         'user_templates/book_spot.html',
         spot_id=spot.id,
         lot_id=lot.id,
-        user_id=user_id
+        user_id=user_id,current_year=datetime.now().year
     )
 
 
@@ -167,7 +170,7 @@ def release_spot(reservation_id):
         reservation=reservation,
         release_time=release_time_ist,
         start_time=start_time_ist,
-        total_cost=total_cost
+        total_cost=total_cost,current_year=datetime.now().year
     )
 
 
@@ -190,4 +193,4 @@ def user_summary():
     labels = [row[0] for row in usage_data]
     data = [row[1] for row in usage_data]
 
-    return render_template("user_templates/user_summary.html",labels=labels, data=data)
+    return render_template("user_templates/user_summary.html",labels=labels, data=data,current_year=datetime.now().year)

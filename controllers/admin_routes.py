@@ -66,7 +66,7 @@ def add_parkinglot():
         capacity = int(request.form["capacity"])
         price = float(request.form["price"])
 
-        # Basic validation (add more robust validation as needed)
+        # Basic validation 
         if not name or not address or not city or capacity < 0 or price < 0:
             flash(
                 "Please fill in all required fields and ensure values are valid.",
@@ -112,10 +112,10 @@ def add_parkinglot():
             db.session.rollback()
             flash(f"An error occurred while adding the parking lot: {e}", "danger")
             print(f"Error adding parking lot: {e}")
-            # You might want to re-render the form with existing data here
+            
             return redirect(url_for("add_parkinglot"))
 
-    # For GET requests, simply render the form
+    # For GET requests
     return render_template("admin_templates/add_parkinglot.html")
 
 
@@ -200,7 +200,7 @@ def edit_parkinglot(lot_id):
             db.session.rollback()
             flash(f"Error updating lot: {e}", "danger")
 
-    return render_template("admin_templates/edit_parkinglot.html", lot=lot)
+    return render_template("admin_templates/edit_parkinglot.html", lot=lot,current_year=datetime.now().year)
 
 
 @app.route("/delete_parkinglot/<int:lot_id>", methods=["POST"])
@@ -223,7 +223,7 @@ def delete_parkinglot(lot_id):
     try:
         db.session.delete(lot)
         db.session.commit()
-        flash(f"Paking lot '{lot.name} deleted successfully.", "success")
+        flash(f"Parking lot '{lot.name} deleted successfully.", "success")
     except Exception as e:
         db.session.rollback()
         flash(f"Error deleting parking lot: {str(e)}", "danger")
@@ -333,7 +333,7 @@ def view_parking_records():
     return render_template(
         "admin_templates/view_parking_records.html",
         reservations=reservations,
-        search_query=search_query
+        search_query=search_query,current_year=datetime.now().year
     )
 
 

@@ -1,40 +1,111 @@
 {% extends "admin_templates/base.html" %}
 
 {% block title%}Edit Parking Lot{% endblock %}
+
+{% block styles %}
+<style>
+    .edit-form-container {
+        max-width: 800px;
+        margin: auto;
+        background-color: #ffffff;
+        border-radius: 0.75rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border: 1px solid #dee2e6;
+    }
+
+    .form-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        padding: 1.5rem;
+        border-top-left-radius: 0.75rem;
+        border-top-right-radius: 0.75rem;
+    }
+
+    .form-header h2 {
+        color: #343a40;
+        font-weight: 600;
+        margin-bottom: 0;
+    }
+
+    .form-body {
+        padding: 2rem;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #495057;
+    }
+
+    .form-control {
+        transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+    }
+
+    .form-control:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 2rem;
+    }
+
+    .btn {
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
 {% block content%}
-<div class="container mt-5">
-    <h2>Edit Parking Lot</h2>
-
-    <form method="POST" action="{{ url_for('edit_parkinglot', lot_id=lot.id) }}">
-        <div class="mb-3">
-            <label for="name" class="form-label">Lot Name</label>
-            <input type="text" class="form-control" id="name" name="name" value="{{ lot.name }}" required>
+<div class="container mt-5 mb-5">
+    <div class="edit-form-container">
+        <div class="form-header">
+            <h2>Edit Parking Lot</h2>
         </div>
+        <div class="form-body">
+            <form method="POST" action="{{ url_for('edit_parkinglot', lot_id=lot.id) }}">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="name" class="form-label">Lot Name</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ lot.name }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="city" class="form-label">City</label>
+                        <input type="text" class="form-control" id="city" name="city" value="{{ lot.city }}" required>
+                    </div>
+                </div>
 
-        <div class="mb-3">
-            <label for="address" class="form-label">Address</label>
-            <input type="text" class="form-control" id="address" name="address" value="{{ lot.address }}" required>
+                <div class="mb-3">
+                    <label for="address" class="form-label">Address</label>
+                    <input type="text" class="form-control" id="address" name="address" value="{{ lot.address }}" required>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="capacity" class="form-label">Capacity</label>
+                        <input type="number" class="form-control" id="capacity" name="capacity" value="{{ lot.capacity }}" min="0" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="price" class="form-label">Price (per hour)</label>
+                        <input type="number" step="0.01" class="form-control" id="price" name="price" value="{{ lot.price }}" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Update Lot</button>
+                </div>
+            </form>
         </div>
-
-        <div class="mb-3">
-            <label for="city" class="form-label">City</label>
-            <input type="text" class="form-control" id="city" name="city" value="{{ lot.city }}" required>
-        </div>
-
-        <div class="mb-3">
-            <label for="capacity" class="form-label">Capacity</label>
-            <input type="number" class="form-control" id="capacity" name="capacity" value="{{ lot.capacity }}" min="0" required>
-        </div>
-
-        <div class="mb-3">
-            <label for="price" class="form-label">Price (per hour)</label>
-            <input type="number" step="0.01" class="form-control" id="price" name="price" value="{{ lot.price }}" required>
-        </div>
-
-        
-
-        <button type="submit" class="btn btn-primary">Update</button>
-        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Cancel</a>
-    </form>
+    </div>
 </div>
 {% endblock %}

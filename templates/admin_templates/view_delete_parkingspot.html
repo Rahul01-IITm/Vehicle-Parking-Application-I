@@ -1,12 +1,14 @@
 {% extends 'admin_templates/base.html' %}
 
-{% block head %}
-{{ super() }} <!-- This includes any head content from base.html -->
-<!-- Make sure you have Bootstrap Icons included in your base.html or here -->
-<!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"> -->
+{% block title %}Spot {{ spot.spot_number }} Details - Admin Panel{% endblock %}
+
+
+{% block styles %}
 <style>
     /* Custom CSS for the Spot Details Card */
     .spot-details-card {
+        max-width: 800px;
+        margin: auto;
         border-radius: 0.75rem;
         /* Softer, more modern corners */
         border: 1px solid #dee2e6;
@@ -81,6 +83,15 @@
         border-top: 1px solid #dee2e6;
         padding: 1rem 1.25rem;
     }
+
+    .btn {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
 </style>
 {% endblock %}
 
@@ -103,6 +114,7 @@
                 <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis status-badge">
                     <i class="bi bi-x-circle-fill me-1"></i> Occupied
                 </span>
+            </a>
             {% endif %}
         </div>
 
@@ -140,7 +152,7 @@
         <!-- Card Footer: Action Buttons -->
         <div class="card-footer d-flex justify-content-end gap-2">
             <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
-                <i class="bi bi-x-lg me-1"></i> Close
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
             </a>
             <form method="POST" action="{{ url_for('delete_parkingspot', spot_id=spot.id) }}"
                 onsubmit="return confirm('Are you sure you want to delete spot {{ spot.spot_number }}?');">

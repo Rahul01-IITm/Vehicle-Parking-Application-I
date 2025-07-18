@@ -1,66 +1,93 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Admin Panel - Vehicle Parking{% endblock %}</title>
-    {% block head%}
+
     <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <!-- Custom CSS for a clean look -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+    <!-- Bootstrap Icons for icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
     <style>
+        /* Base styles for the entire admin panel */
         body {
-            background-color: #f8f9fa; /* Light grey background for better contrast */
+            background-color: #f8f9fa;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
+
         .navbar {
-            box-shadow: 0 2px 4px rgba(0,0,0,.05);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .08);
             background-color: #ffffff;
+            font-weight: 500;
         }
+
+        .navbar .nav-link {
+            transition: color 0.2s ease-in-out;
+        }
+
+        .navbar .nav-link:hover,
+        .navbar .nav-link.active {
+            color: #0d6efd;
+            /* Bootstrap primary color */
+        }
+
         main {
-            flex-grow: 1; /* Ensures main content takes up available space */
+            flex-grow: 1;
         }
+
         footer {
-            background-color: #e9ecef;
-            padding: 1rem 0;
+            background-color: #ffffff;
+            padding: 1.5rem 0;
             text-align: center;
             font-size: 0.9em;
             color: #6c757d;
+            border-top: 1px solid #dee2e6;
         }
     </style>
+
+    {# This is the dedicated block for page-specific styles #}
+    {% block styles %}
     {% endblock %}
 </head>
+
 <body>
 
     <!-- Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-light sticky-top">
         <div class="container-fluid">
-            <a class="navbar-brand" href="{{ url_for('admin_dashboard') }}">Admin Panel </a>
-            
-            <!-- Note: The mobile toggle button below is for display only. It requires JavaScript to function. -->
-            <button class="navbar-toggler" type="button" aria-label="Toggle navigation">
+            <a class="navbar-brand fw-bold" href="{{ url_for('admin_dashboard') }}">
+                <i class=></i>Admin Panel
+            </a>
+
+            <!-- Mobile toggle button -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            
-            <div class="collapse navbar-collapse">
+
+            <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Home</a>
+                        <a class="nav-link" href="{{ url_for('home') }}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{url_for('users_information')}}">Users</a> 
+                        <a class="nav-link" href="{{ url_for('users_information') }}">Users</a>
                     </li>
-                    <!-- <li class="nav-item">
-                        <a class="nav-link" href="#">Search</a> {# Replace # with url_for('admin_search') #}
-                    </li> -->
                     <li class="nav-item">
-                        <a class="nav-link" href="{{url_for('admin_summary')}}">Summary</a> 
+                        <a class="nav-link" href="{{ url_for('admin_summary') }}">Summary</a>
                     </li>
                 </ul>
                 <form action="{{ url_for('logout') }}" method="post" class="d-flex">
-                    <button type="submit" class="btn btn-outline-danger">Logout</button>
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-box-arrow-right me-1"></i>Logout
+                    </button>
                 </form>
             </div>
         </div>
@@ -68,19 +95,19 @@
 
     <!-- Main Content Block -->
     <main class="container py-4">
-        
         {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }}" role="alert">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endif %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
         {% endwith %}
 
         {% block content %}
-        {# Page-specific content #}
+        {# Page-specific content will be injected here #}
         {% endblock %}
     </main>
 
@@ -91,7 +118,13 @@
         </div>
     </footer>
 
-   
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ENjdO4Dr2bkBIFxQpeoU1y0bN0OsQZt+LWYUM2Bv91zQ2vZ1Dk+Ab7gttzJ0yM3z"
+        crossorigin="anonymous"></script>
 
+    {# A dedicated block for page-specific JavaScript if needed in the future #}
+    <!-- {% block scripts %}
+    {% endblock %} -->
 </body>
+
 </html>

@@ -1,65 +1,144 @@
-{% extends 'admin_templates/base.html' %} 
+{% extends 'admin_templates/base.html' %}
 
 {% block title %}Add New Parking Lot{% endblock %}
 
+{% block styles %}
+<style>
+    .add-lot-container {
+        max-width: 900px; /* Wider container for a more spacious form */
+        margin: auto;
+        background-color: #ffffff;
+        border-radius: 0.75rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border: 1px solid #dee2e6;
+    }
+
+    .form-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        padding: 1.5rem;
+        border-top-left-radius: 0.75rem;
+        border-top-right-radius: 0.75rem;
+    }
+
+    .form-header h2 {
+        color: #343a40;
+        font-weight: 600;
+        margin-bottom: 0;
+    }
+
+    .form-body {
+        padding: 2rem;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #495057;
+    }
+
+    .input-group-text {
+        background-color: #e9ecef;
+        border: 1px solid #ced4da;
+    }
+
+    .form-control:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .btn {
+        padding: 0.6rem 1.5rem;
+        font-weight: 500;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container my-4">
-    <div class="card shadow-sm">
-        <div class="card-header bg-primary text-white">
-            <h4 class="mb-0">Add New Parking Lot</h4>
+<div class="container my-5">
+    <div class="add-lot-container">
+        <div class="form-header">
+            <h2 class="h4">
+                <i class="bi bi-plus-circle-dotted me-2"></i>New Parking Facility
+            </h2>
         </div>
-        <div class="card-body">
-            {# Flash messages will appear here, handled by base.html #}
-            
+        <div class="form-body">
             <form action="{{ url_for('add_parkinglot') }}" method="POST">
-                {# Prime Location Name #}
-                <div class="mb-3">
-                    <label for="name" class="form-label">Prime Location Name</label>
-                    <input type="text" class="form-control" id="name" name="name" required placeholder="e.g., City Center Mall Parking">
-                </div>
-
-                {# Address #}
-                <div class="mb-3">
-                    <label for="address" class="form-label">Address</label>
-                    <input type="text" class="form-control" id="address" name="address" required placeholder="e.g., 123 Main St">
-                </div>
-
-                {# City #}
-                <div class="mb-3">
-                    <label for="city" class="form-label">City</label>
-                    <input type="text" class="form-control" id="city" name="city" required placeholder="e.g., New York">
-                </div>
-
-                {# State (Optional) #}
-                <div class="mb-3">
-                    <label for="state" class="form-label">State (Optional)</label>
-                    <input type="text" class="form-control" id="state" name="state" placeholder="e.g., NY">
-                </div>
-
-                {# Zip Code (Pin Code) #}
-                <div class="mb-3">
-                    <label for="zip_code" class="form-label">Zip Code (Pin Code)</label>
-                    <input type="text" class="form-control" id="zip_code" name="zip_code" placeholder="e.g., 10001">
-                </div>
-
-                {# Capacity (Maximum Spots) #}
-                <div class="mb-3">
-                    <label for="capacity" class="form-label">Maximum Spots (Capacity)</label>
-                    <input type="number" class="form-control" id="capacity" name="capacity" min="0" required placeholder="e.g., 150">
-                </div>
-
-                {# Price (Per Hour) #}
-                <div class="mb-3">
-                    <label for="price" class="form-label">Price (Per Hour)</label>
-                    <input type="number" step="0.01" class="form-control" id="price" name="price" min="0" required placeholder="e.g., 5.00">
-                </div>
-
                 
+                <!-- Location Info -->
+                <div class="mb-4">
+                    <label for="name" class="form-label">Prime Location Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-signpost-split"></i></span>
+                        <input type="text" class="form-control" id="name" name="name" required placeholder="e.g., City Center Mall Parking">
+                    </div>
+                </div>
 
-                {# Buttons #}
-                <div class="d-flex justify-content-end gap-2 mt-4">
-                    <button type="submit" class="btn btn-success">Add Parking Lot</button>
+                <div class="mb-4">
+                    <label for="address" class="form-label">Address</label>
+                     <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-geo-alt-fill"></i></span>
+                        <input type="text" class="form-control" id="address" name="address" required placeholder="e.g., 123 Main St">
+                    </div>
+                </div>
+
+                <!-- Address Grid -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="city" class="form-label">City</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-building"></i></span>
+                            <input type="text" class="form-control" id="city" name="city" required placeholder="e.g., New York">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="state" class="form-label">State <small>(Optional)</small></label>
+                        <input type="text" class="form-control" id="state" name="state" placeholder="e.g., WB">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="zip_code" class="form-label">Zip Code</label>
+                        <input type="text" class="form-control" id="zip_code" name="zip_code" placeholder="e.g., 10001">
+                    </div>
+                </div>
+
+                <!-- Capacity and Pricing Grid -->
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="capacity" class="form-label">Maximum Spots (Capacity)</label>
+                        <div class="input-group">
+                             <span class="input-group-text"><i class="bi bi-car-front-fill"></i></span>
+                            <input type="number" class="form-control" id="capacity" name="capacity" min="1" required placeholder="e.g., 150">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="price" class="form-label">Price (Per Hour)</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-cash-coin"></i></span>
+                            <input type="number" step="0.01" class="form-control" id="price" name="price" min="0" required placeholder="e.g., 5.00">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="form-actions">
                     <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i> Add Parking Lot
+                    </button>
                 </div>
             </form>
         </div>

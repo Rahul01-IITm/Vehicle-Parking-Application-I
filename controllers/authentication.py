@@ -27,7 +27,7 @@ def login():
     if request.method == 'POST':
         username_or_email = request.form.get('username') # Assuming 'username' field can also take email
         password = request.form.get('password')
-        remember = request.form.get('remember_me') == 'on' # Check if 'remember me' checkbox was checked
+        remember = request.form.get('remember_me') == 'on' 
 
         user_found = None
         user_role = None
@@ -40,7 +40,7 @@ def login():
 
         if user and user.check_password(password):
             user_found = user
-            # Determine role based on the is_admin flag
+            
             user_role = 'admin' if user.is_admin else 'user'
 
         if user_found:
@@ -51,7 +51,7 @@ def login():
 
             flash(f'Logged in successfully as {user_role.capitalize()}!', 'success')
 
-            # Redirect based on role or 'next' parameter
+           
             next_page = request.args.get('next')
             if next_page:
                 return redirect(next_page)

@@ -1,32 +1,172 @@
 {% extends 'admin_templates/base.html' %}
 
+{% block title %}Occupied Spot #{{ spot.spot_number }} - Admin Panel{% endblock %}
+
+{% block styles %}
+<style>
+    .details-card {
+        max-width: 800px;
+        margin: auto;
+        border-radius: 0.75rem;
+        border: 1px solid #dee2e6;
+        overflow: hidden;
+    }
+
+    .details-card .card-header {
+        background-color: #dc35451a; /* Light, transparent red */
+        border-bottom: 1px solid #dc35454d; /* Muted red border */
+        padding: 1.25rem;
+    }
+
+    .details-card .card-title {
+        font-weight: 600;
+        color: #b02a37; /* Darker red for text */
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        height: 100%; /* Ensures all cards in a row have the same height */
+    }
+
+    .detail-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .detail-item .icon-background {
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-right: 1rem;
+    }
+    
+    /* Specific icon colors */
+    .icon-spot { background-color: rgba(13, 110, 253, 0.1); color: #0d6efd; }
+    .icon-user { background-color: rgba(25, 135, 84, 0.1); color: #198754; }
+    .icon-vehicle { background-color: rgba(108, 117, 125, 0.1); color: #6c757d; }
+    .icon-time { background-color: rgba(255, 193, 7, 0.1); color: #ffc107; }
+    .icon-status { background-color: rgba(220, 53, 69, 0.1); color: #dc3545; }
+
+
+    .detail-item .detail-label {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-bottom: 0;
+    }
+
+    .detail-item .detail-value {
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: #212529;
+    }
+
+    .card-footer {
+        background-color: #fff;
+        border-top: 1px solid #dee2e6;
+        padding: 1rem 1.25rem;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container my-5">
-    <div class="card spot-details-card shadow-sm">
+    <div class="card details-card shadow-sm">
 
+        <!-- Card Header: Title -->
         <div class="card-header">
-            <h4 class="mb-0">Occupied Parking Spot Details</h4>
+            <h2 class="h4 mb-0 card-title">
+                <i class="bi bi-car-front-fill me-2"></i>
+                Occupied Parking Spot Details
+            </h2>
         </div>
 
+        <!-- Card Body: Reservation Information -->
         <div class="card-body p-4">
             <div class="row g-4">
-                <div class="col-md-6">
-                    <p><strong>Spot ID:</strong> {{ spot.id }}</p>
-                    <p><strong>Customer ID:</strong> {{ reservation.user_id }}</p>
-                    <p><strong>Vehicle Number:</strong> {{ reservation.vehicle_no }}</p>
+
+                <!-- Spot ID -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="detail-item">
+                        <div class="icon-background icon-spot">
+                            <i class="bi bi-p-circle"></i>
+                        </div>
+                        <div>
+                            <p class="detail-label">Spot ID</p>
+                            <p class="detail-value mb-0">{{ spot.id }} (Number: {{ spot.spot_number }})</p>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-6">
-                    <p><strong>Parking Start Time:</strong> {{ reservation.start_time_ist.strftime('%b %d , %I %M %p') }}</p>
-                    <!-- <p><strong>Parking End Time:</strong> {{ reservation.end_time.strftime('%d/%m/%Y %H:%M') }}</p> -->
-                    <p><strong>Status:</strong> {{ reservation.status }}</p>
-                    
-                    <!-- <p><strong>Estimated Cost:</strong> ₹{{ reservation.estimated_cost }}</p> -->
+
+                <!-- Vehicle Number -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="detail-item">
+                        <div class="icon-background icon-vehicle">
+                            <i class="bi bi-truck-front"></i>
+                        </div>
+                        <div>
+                            <p class="detail-label">Vehicle Number</p>
+                            <p class="detail-value mb-0">{{ reservation.vehicle_no }}</p>
+                        </div>
+                    </div>
                 </div>
+
+                <!-- Customer ID -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="detail-item">
+                        <div class="icon-background icon-user">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <div>
+                            <p class="detail-label">Customer ID</p>
+                            <p class="detail-value mb-0">{{ reservation.user_id }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Start Time -->
+                <div class="col-lg-6 col-md-6">
+                    <div class="detail-item">
+                        <div class="icon-background icon-time">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <div>
+                            <p class="detail-label">Parking Start Time</p>
+                            <p class="detail-value mb-0">{{ reservation.start_time_ist.strftime('%b %d, %Y at %I:%M %p') }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status -->
+                <div class="col-lg-6 col-md-12">
+                    <div class="detail-item">
+                        <div class="icon-background icon-status">
+                            <i class="bi bi-clipboard2-check-fill"></i>
+                        </div>
+                        <div>
+                            <p class="detail-label">Status</p>
+                            <p class="detail-value mb-0 text-capitalize">{{ reservation.status }}</p>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
 
+        <!-- Card Footer: Action Button -->
         <div class="card-footer d-flex justify-content-end">
-            <a href="{{ url_for('view_delete_parkingspot', spot_id=spot.id) }}" class="btn btn-secondary">Close</a>
+            <a href="{{ url_for('view_delete_parkingspot', spot_id=spot.id) }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back 
+            </a>
         </div>
 
     </div>

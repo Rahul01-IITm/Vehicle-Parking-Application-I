@@ -142,7 +142,8 @@ def release_spot(reservation_id):
     now_utc = datetime.now(timezone.utc)
     release_time_utc = now_utc
 
-    duration = release_time_utc - start_time_utc
+    duration = release_time_utc - start_time_utc   
+    
     duration_in_hours = duration.total_seconds() / 3600
 
     rate = float(reservation.parking_spot.parking_lot.price)

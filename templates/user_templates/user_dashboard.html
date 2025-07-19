@@ -106,7 +106,7 @@
                         <td><strong>{{ entry.parking_spot.spot_number }}</strong></td>
                         <td>{{ entry.parking_spot.parking_lot.name }}</td>
                         <td><span class="badge text-bg-secondary">{{ entry.vehicle_no }}</span></td>
-                        <td>{{ entry.start_time_ist.strftime('%b %d, %I:%M %p') }}</td>
+                        <td>{{ entry.start_time_ist.strftime('%b %d, %I:%M %P') }}</td>
                         <td>{{ entry.duration_display or 'N/A' }}</td>
                         <td>
                             {% if entry.status == 'Confirmed' %}
